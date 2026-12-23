@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { resolveMediaUrl } from "@/lib/api";
 
 type ProductImageGalleryProps = {
   images: string[];
@@ -55,7 +56,7 @@ export default function ProductImageGallery({
         onMouseMove={handleMouseMove}
       >
         <img
-          src={images[activeImageIndex]}
+          src={resolveMediaUrl(images[activeImageIndex]) || images[activeImageIndex]}
           alt={fullName}
           style={{
             transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
@@ -104,8 +105,8 @@ export default function ProductImageGallery({
               type="button"
               onClick={() => setActiveImageIndex(idx)}
               className={`h-14 w-14 shrink-0 overflow-hidden rounded-xs border-2 bg-white p-0.5 transition-colors ${activeImageIndex === idx
-                  ? "border-[#E46A2A]"
-                  : "border-[#E5E1D8] hover:border-[#747773]"
+                ? "border-[#E46A2A]"
+                : "border-[#E5E1D8] hover:border-[#747773]"
                 }`}
             >
               <img

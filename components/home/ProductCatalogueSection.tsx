@@ -9,6 +9,7 @@ import Reveal from "@/components/ui/Reveal";
 type ProductCatalogueSectionProps = {
   title?: string;
   embedded?: boolean;
+  hasData?: boolean;
   filteredProducts: Product[];
   compareProducts: number[];
   onToggleCompare: (id: number) => void;
@@ -19,6 +20,7 @@ type ProductCatalogueSectionProps = {
 export default function ProductCatalogueSection({
   title = "Most selling products.",
   embedded = false,
+  hasData = true,
   filteredProducts,
   compareProducts,
   onToggleCompare,
@@ -68,19 +70,19 @@ export default function ProductCatalogueSection({
           ))}
         </div>
 
-        {filteredProducts.length === 0 && (
-          <div className="py-24 text-center">
-            <p className="text-lg text-[#25282A]">
-              No products match your search.
-            </p>
-            <button
-              onClick={onClearSearch}
-              className="mt-4 text-sm font-medium text-[#E46A2A] hover:underline"
-            >
-              Clear search
-            </button>
-          </div>
-        )}
+          { hasData && filteredProducts.length === 0 && (
+            <div className="py-24 text-center">
+              <p className="text-lg text-[#25282A]">
+                No products match your search.
+              </p>
+              <button
+                onClick={onClearSearch}
+                className="mt-4 text-sm font-medium text-[#E46A2A] hover:underline"
+              >
+                Clear search
+              </button>
+            </div>
+          )}
 
         {/* Floating compare bar */}
         {compareProducts.length > 0 && (

@@ -10,6 +10,7 @@ export type FilterOption = {
 
 export type SelectedFilters = {
   availability: string[];
+  brand: string[];
   capacity: string[];
   application: string[];
   lift: string[];
@@ -17,6 +18,7 @@ export type SelectedFilters = {
 
 type ProductFilterSidebarProps = {
   availabilityOptions: FilterOption[];
+  brandOptions?: FilterOption[];
   capacityOptions: FilterOption[];
   applicationOptions: FilterOption[];
   liftOptions: FilterOption[];
@@ -60,6 +62,7 @@ function FilterSection({
 
 export default function ProductFilterSidebar({
   availabilityOptions,
+  brandOptions = [],
   capacityOptions,
   applicationOptions,
   liftOptions,
@@ -72,6 +75,7 @@ export default function ProductFilterSidebar({
 
   const activeCount =
     selected.availability.length +
+    selected.brand.length +
     selected.capacity.length +
     selected.application.length +
     selected.lift.length;
@@ -144,6 +148,12 @@ export default function ProductFilterSidebar({
       <FilterSection title="Availability" defaultOpen>
         {renderCheckboxList("availability", availabilityOptions)}
       </FilterSection>
+
+      {brandOptions.length > 0 && (
+        <FilterSection title="Brand" defaultOpen>
+          {renderCheckboxList("brand", brandOptions, true)}
+        </FilterSection>
+      )}
 
       <FilterSection title="Capacity" defaultOpen>
         <div className="relative mb-3">

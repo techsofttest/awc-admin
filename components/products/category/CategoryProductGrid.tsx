@@ -8,6 +8,7 @@ import Reveal from "@/components/ui/Reveal";
 
 type CategoryProductGridProps = {
   title: string;
+  hasData?: boolean;
   filteredProducts: Product[];
   compareProducts: number[];
   onToggleCompare: (id: number) => void;
@@ -17,6 +18,7 @@ type CategoryProductGridProps = {
 
 export default function CategoryProductGrid({
   title,
+  hasData = true,
   filteredProducts,
   compareProducts,
   onToggleCompare,
@@ -62,14 +64,16 @@ export default function CategoryProductGrid({
       {filteredProducts.length === 0 && (
         <div className="py-24 text-center">
           <p className="text-lg text-[#25282A]">
-            No products match your search.
+            {hasData ? "No products match your filters." : "No products found in this category."}
           </p>
-          <button
-            onClick={onClearSearch}
-            className="mt-4 text-sm font-medium text-[#E46A2A] hover:underline cursor-pointer"
-          >
-            Clear search
-          </button>
+          {hasData && (
+            <button
+              onClick={onClearSearch}
+              className="mt-4 text-sm font-medium text-[#E46A2A] hover:underline cursor-pointer"
+            >
+              Clear filters
+            </button>
+          )}
         </div>
       )}
 

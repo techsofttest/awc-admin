@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import ProductsListingView from "@/components/products/listing/ProductsListingView";
-import { products } from "@/data/catalogue";
 
 export default function ProductsPage() {
   return (
@@ -14,7 +13,7 @@ export default function ProductsPage() {
       />
 
       <Suspense fallback={<div className="min-h-screen bg-[#F4F2ED]" />}>
-        <ProductsListingView products={products} />
+        <ProductsListingView />
       </Suspense>
     </main>
   );

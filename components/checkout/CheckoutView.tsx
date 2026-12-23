@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { useCartContext } from "@/context/CartContext";
 import { Button } from "@/components/ui/Button";
+import { API_BASE } from "@/lib/api";
 import CheckoutStatusState from "@/components/checkout/CheckoutStatusState";
 import CheckoutAddressForm, {
   CheckoutAddressFormValues,
@@ -21,6 +22,27 @@ export default function CheckoutView() {
     useState<ShippingMethod>("standard");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("po");
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [standardFee, setStandardFee] = useState<number>(0);
+  const [expressFee, setExpressFee] = useState<number>(0);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch(`${API_BASE}/api/v1/settings`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !payload?.flat) return;
+        const std = Number.parseFloat(String(payload.flat.shipping_standard_fee ?? ""));
+        const exp = Number.parseFloat(String(payload.flat.shipping_express_fee ?? ""));
+        if (!Number.isNaN(std)) setStandardFee(std);
+        if (!Number.isNaN(exp)) setExpressFee(exp);
+      })
+      .catch(() => { });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [addressValues, setAddressValues] =
     useState<CheckoutAddressFormValues>({
@@ -73,6 +95,8 @@ export default function CheckoutView() {
           <CheckoutMethodSelectors
             shippingMethod={shippingMethod}
             onChangeShipping={setShippingMethod}
+            standardFee={standardFee}
+            expressFee={expressFee}
             paymentMethod={paymentMethod}
             onChangePayment={setPaymentMethod}
           />
@@ -96,6 +120,8 @@ export default function CheckoutView() {
           items={selectedItems}
           totalUnits={totalUnits}
           shippingMethod={shippingMethod}
+          standardFee={standardFee}
+          expressFee={expressFee}
           paymentMethod={paymentMethod}
         />
       </form>

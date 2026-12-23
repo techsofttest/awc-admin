@@ -12,9 +12,6 @@ export default function CartOrderSummary({
   selectedQuantity,
   totalPrice,
 }: CartOrderSummaryProps) {
-  const shippingFee = selectedCount > 0 ? 150 : 0;
-  const grandTotal = totalPrice + shippingFee;
-
   return (
     <aside className="min-w-0 rounded-sm bg-white p-6 shadow-[0_1px_6px_rgba(0,0,0,0.06)] lg:sticky lg:top-36">
       <h2 className="font-[family-name:var(--font-space-grotesk)] text-lg font-semibold text-[#25282A]">
@@ -34,16 +31,13 @@ export default function CartOrderSummary({
             ${totalPrice.toLocaleString("en-US")}
           </span>
         </div>
-        <div className="flex justify-between text-[#747773]">
-          <span>Shipping fee</span>
-          <span className="font-medium text-[#25282A]">
-            ${shippingFee.toLocaleString("en-US")}
-          </span>
-        </div>
         <div className="flex justify-between pt-2 text-base font-bold text-[#25282A]">
           <span>Total</span>
-          <span>${grandTotal.toLocaleString("en-US")}</span>
+          <span>${totalPrice.toLocaleString("en-US")}</span>
         </div>
+        <p className="text-[11px] text-[#747773]">
+          Shipping fees are calculated at checkout based on your delivery method.
+        </p>
       </div>
 
       <div className="py-5">

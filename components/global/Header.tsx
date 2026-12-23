@@ -12,7 +12,16 @@ import {
   User,
   X,
 } from "lucide-react";
-import { allEquipmentCategories, ProductCategory } from "@/types/catalogue";
+import { ProductCategory } from "@/types/catalogue";
+
+const ribbonCategories: { title: string; matchingCategory: ProductCategory }[] = [
+  { title: "Hoist", matchingCategory: "Electric chain hoists" },
+  { title: "End trucks", matchingCategory: "All products" },
+  { title: "Overhead Cranes & Gantry Cranes", matchingCategory: "Cranes" },
+  { title: "Custom Engineered Products", matchingCategory: "All products" },
+  { title: "Automated Cranes", matchingCategory: "Cranes" },
+  { title: "Automation & Controls", matchingCategory: "All products" },
+];
 import { useSearchContext } from "@/context/SearchContext";
 import { useCartContext } from "@/context/CartContext";
 import { useAuthContext } from "@/context/AuthContext";
@@ -130,30 +139,35 @@ export default function Header({ onOpenSearch }: HeaderProps) {
             </span>
           </Link>
 
-          {/* Profile / Login Hover Dropdown (Flipkart style) */}
+          {/* Profile / Login Hover Dropdown */}
           <div className="group relative">
-            <Link
-              href="/profile"
-              className="flex h-10 items-center gap-2 rounded-sm border border-gray-300 bg-white px-3 text-xs font-medium text-[#25282A] transition-colors hover:border-[#E46A2A] hover:text-[#E46A2A]"
-              aria-label="User Account"
-            >
-              {user ? (
-                <>
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E46A2A] text-[10px] font-bold text-white">
-                    {initials}
-                  </span>
-                  <span className="max-w-[90px] truncate">
-                    {user.name.split(" ")[0]}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <User className="h-4 w-4" />
-                  <span>Login</span>
-                </>
-              )}
-              <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180" />
-            </Link>
+            {user ? (
+              <Link
+                href="/profile"
+                className="flex h-10 items-center gap-2 rounded-sm border border-gray-300 bg-white px-3 text-xs font-medium text-[#25282A] transition-colors hover:border-[#E46A2A] hover:text-[#E46A2A]"
+                aria-label="User Account"
+              >
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#E46A2A] text-[10px] font-bold text-white">
+                  {initials}
+                </span>
+                <span className="max-w-[90px] truncate">
+                  {user.name.split(" ")[0]}
+                </span>
+                <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={(e) => e.preventDefault()}
+                aria-disabled="true"
+                className="flex h-10 cursor-default items-center gap-2 rounded-sm border border-gray-300 bg-white px-3 text-xs font-medium text-[#25282A]"
+                aria-label="User Account"
+              >
+                <User className="h-4 w-4" />
+                <span>Login</span>
+                <ChevronDown className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-180" />
+              </button>
+            )}
 
             {/* Dropdown Menu */}
             <div className="pointer-events-none invisible absolute right-0 top-full z-50 w-56 pt-2 opacity-0 transition-all duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100">
@@ -243,7 +257,7 @@ export default function Header({ onOpenSearch }: HeaderProps) {
             onMouseLeave={onMouseUpOrLeave}
             className="flex cursor-grab select-none items-center gap-2 overflow-x-auto py-2.5 active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {allEquipmentCategories.map((item) => {
+            {ribbonCategories.map((item) => {
               const isSelected =
                 activeCategory === item.matchingCategory &&
                 item.matchingCategory !== "All products";
@@ -297,7 +311,7 @@ export default function Header({ onOpenSearch }: HeaderProps) {
               Product Categories
             </p>
             <div className="grid grid-cols-2 gap-2">
-              {allEquipmentCategories.map((item) => (
+              {ribbonCategories.map((item) => (
                 <button
                   key={item.title}
                   type="button"

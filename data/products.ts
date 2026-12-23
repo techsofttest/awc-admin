@@ -70,6 +70,14 @@ export const productCatalogMeta: Record<number, ProductCatalogMeta> = {
 };
 
 export function getProductMeta(product: Product): ProductCatalogMeta {
+  if (product.fullName || product.price || product.brandName) {
+    return {
+      brand: product.brandName || "",
+      fullName: product.fullName || product.name,
+      price: product.price || "",
+    };
+  }
+
   return (
     productCatalogMeta[product.id] ?? {
       brand: "AWC Industrial",

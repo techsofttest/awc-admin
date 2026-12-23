@@ -1,6 +1,7 @@
 import { ShieldCheck, Truck } from "lucide-react";
 import { CartItem } from "@/context/CartContext";
 import { getProductMeta } from "@/data/products";
+import { resolveMediaUrl } from "@/lib/api";
 import {
   PaymentMethod,
   ShippingMethod,
@@ -10,6 +11,8 @@ type CheckoutOrderSummaryProps = {
   items: CartItem[];
   totalUnits: number;
   shippingMethod: ShippingMethod;
+  standardFee?: number;
+  expressFee?: number;
   paymentMethod: PaymentMethod;
 };
 
@@ -17,6 +20,8 @@ export default function CheckoutOrderSummary({
   items,
   totalUnits,
   shippingMethod,
+  standardFee = 0,
+  expressFee = 0,
   paymentMethod,
 }: CheckoutOrderSummaryProps) {
   const subtotal = items.reduce((sum, item) => {
@@ -24,7 +29,7 @@ export default function CheckoutOrderSummary({
     const unitPrice = Number.parseFloat(raw) || 0;
     return sum + unitPrice * item.quantity;
   }, 0);
-  const shippingFee = shippingMethod === "express" ? 350 : 150;
+  const shippingFee = shippingMethod === "express" ? expressFee : standardFee;
   const total = subtotal + shippingFee;
 
   return (
@@ -44,7 +49,7 @@ export default function CheckoutOrderSummary({
             >
               <div className="flex min-w-0 items-center gap-2.5">
                 <img
-                  src={product.image}
+                  src={resolveMediaUrl(product.image) || product.image}
                   alt={product.name}
                   className="h-10 w-12 shrink-0 rounded-xs bg-[#EAE8E2] object-cover"
                 />

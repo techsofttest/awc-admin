@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Phone,
   Mail,
@@ -7,8 +11,34 @@ import {
   Award,
   ArrowRight,
 } from "lucide-react";
+import { API_BASE } from "@/lib/api";
+
+interface FooterCategory {
+  id: number;
+  name: string;
+  slug: string;
+}
 
 export default function Footer() {
+  const [categories, setCategories] = useState<FooterCategory[]>([]);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch(`${API_BASE}/api/v1/categories`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !payload?.data || !Array.isArray(payload.data)) return;
+        setCategories((payload.data as FooterCategory[]).slice(0, 8));
+      })
+      .catch(() => {
+        // Leave blank if nothing is fetched from DB
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <footer className="bg-[#f0f1f3] text-[#25282A] border-t border-gray-200">
       {/* Top Value / Trust Highlights Strip */}
@@ -60,7 +90,7 @@ export default function Footer() {
 
       {/* Main Multi-Column Detailed Footer */}
       <div className="mx-auto max-w-[1600px] px-6 py-14 lg:px-10 lg:py-20">
-        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr_1.2fr]">
+        <div className="grid gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
           {/* Brand & Mission Column */}
           <div>
             <img
@@ -160,86 +190,16 @@ export default function Footer() {
             </p>
 
             <ul className="mt-5 space-y-2.5 text-sm text-gray-600">
-              <li>
-                <a href="#products" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Electric chain hoists
-                </a>
-              </li>
-              <li>
-                <a href="#products" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Manual chain blocks
-                </a>
-              </li>
-              <li>
-                <a href="#products" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Heavy wire rope hoists
-                </a>
-              </li>
-              <li>
-                <a href="#products" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Overhead bridge cranes
-                </a>
-              </li>
-              <li>
-                <a href="#products" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Portal gantry systems
-                </a>
-              </li>
-              <li>
-                <a href="#products" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Motor drives & inverters
-                </a>
-              </li>
-              <li>
-                <a href="#products" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Spreader beams & hooks
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          {/* Lifecycle Services Column */}
-          <div>
-            <p className="text-sm font-semibold text-[#25282A]">
-              Lifecycle services
-            </p>
-
-            <ul className="mt-5 space-y-2.5 text-sm text-gray-600">
-              <li>
-                <a href="#services" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Field repair & emergency
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Annual safety inspections
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Load testing & recertification
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Crane modernization
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  OEM replacement parts
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Preventative maintenance
-                </a>
-              </li>
-              <li>
-                <a href="#resources" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Technical documentation
-                </a>
-              </li>
+              {categories.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    href={`/products/${cat.slug}`}
+                    className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 

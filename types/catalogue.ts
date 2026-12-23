@@ -36,17 +36,44 @@ export function toServiceSlug(title: string): string {
   return toCategorySlug(title);
 }
 
+export type ProductAttributePair = {
+  label: string;
+  value: string;
+};
+
+export type ProductServiceDocItem = {
+  title: string;
+  file_path: string;
+};
+
+export type ProductServiceDocs = {
+  summary?: string;
+  cta_text?: string;
+  cta_link?: string;
+  documents?: ProductServiceDocItem[];
+};
+
 export type Product = {
   id: number;
   name: string;
+  fullName?: string;
+  slug?: string;
   category: ProductCategory;
+  categoryName?: string;
+  categorySlug?: string;
+  brandName?: string;
   code: string;
+  price?: string;
   image: string;
   description: string;
+  overview?: string;
+  keyAttributes?: ProductAttributePair[];
+  attributes?: ProductAttributePair[];
+  serviceDocs?: ProductServiceDocs | null;
   capacity: string;
   lift: string;
   application: string;
-  availability: "In stock" | "Made to order";
+  availability: "In stock" | "Out of stock" | "Made to order";
   featured?: boolean;
 };
 

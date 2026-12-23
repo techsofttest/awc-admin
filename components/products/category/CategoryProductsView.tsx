@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Breadcrumb from "@/components/ui/Breadcrumb";
 import CategoryProductGrid from "@/components/products/category/CategoryProductGrid";
 import ProductFilterSidebar, {
   FilterOption,
@@ -8,6 +9,13 @@ import ProductFilterSidebar, {
 } from "@/components/products/category/ProductFilterSidebar";
 import { Product } from "@/types/catalogue";
 import { useSearchContext } from "@/context/SearchContext";
+import { API_BASE, ApiProduct, mapApiProduct } from "@/lib/api";
+
+interface ApiCategory {
+  id: number;
+  name: string;
+  slug: string;
+}
 
 function buildOptions(
   items: Product[],
@@ -15,7 +23,8 @@ function buildOptions(
 ): FilterOption[] {
   const counts = new Map<string, number>();
   for (const item of items) {
-    const val = getter(item);
+    const val = getter(item).trim();
+    if (!val) continue;
     counts.set(val, (counts.get(val) ?? 0) + 1);
   }
   return Array.from(counts.entries())
@@ -23,29 +32,83 @@ function buildOptions(
     .sort((a, b) => a.value.localeCompare(b.value));
 }
 
+function formatSlugTitle(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(" ");
+}
+
 const emptyFilters: SelectedFilters = {
   availability: [],
+  brand: [],
   capacity: [],
   application: [],
   lift: [],
 };
 
 type CategoryProductsViewProps = {
-  pageTitle: string;
-  categoryProducts: Product[];
+  categorySlug: string;
 };
 
 export default function CategoryProductsView({
-  pageTitle,
-  categoryProducts,
+  categorySlug,
 }: CategoryProductsViewProps) {
   const { setActiveCategory, setSearchQuery } = useSearchContext();
+  const [pageTitle, setPageTitle] = useState(() => formatSlugTitle(categorySlug));
+  const [categoryProducts, setCategoryProducts] = useState<Product[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [compareProducts, setCompareProducts] = useState<number[]>([]);
   const [selectedFilters, setSelectedFilters] =
     useState<SelectedFilters>(emptyFilters);
 
+  useEffect(() => {
+    let active = true;
+    setSelectedFilters(emptyFilters);
+    setLoaded(false);
+
+    fetch(`${API_BASE}/api/v1/categories`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !payload?.data || !Array.isArray(payload.data)) return;
+        const match = (payload.data as ApiCategory[]).find(
+          (c) => c.slug === categorySlug
+        );
+        if (match?.name) {
+          setPageTitle(match.name);
+        }
+      })
+      .catch(() => { });
+
+    fetch(`${API_BASE}/api/v1/products?category=${encodeURIComponent(categorySlug)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active) return;
+        if (!payload?.data || !Array.isArray(payload.data)) {
+          setCategoryProducts([]);
+          return;
+        }
+        setCategoryProducts((payload.data as ApiProduct[]).map(mapApiProduct));
+      })
+      .catch(() => {
+        if (active) setCategoryProducts([]);
+      })
+      .finally(() => {
+        if (active) setLoaded(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [categorySlug]);
+
   const availabilityOptions = useMemo(
     () => buildOptions(categoryProducts, (p) => p.availability),
+    [categoryProducts]
+  );
+  const brandOptions = useMemo(
+    () => buildOptions(categoryProducts, (p) => p.brandName || ""),
     [categoryProducts]
   );
   const capacityOptions = useMemo(
@@ -70,55 +133,71 @@ export default function CategoryProductsView({
         return false;
       }
       if (
-        selectedFilters.capacity.length > 0 &&
-        !selectedFilters.capacity.includes(product.capacity)
+        selectedFilters.brand.length > 0 &&
+        !selectedFilters.brand.includes(product.brandName || "")
       ) {
-        return false;
-      }
-      if (
-        selectedFilters.application.length > 0 &&
-        !selectedFilters.application.includes(product.application)
-      ) {
-        return false;
-      }
-      if (
-        selectedFilters.lift.length > 0 &&
-        !selectedFilters.lift.includes(product.lift)
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [categoryProducts, selectedFilters]);
+      return false;
+    }
+    if (
+      selectedFilters.capacity.length > 0 &&
+      !selectedFilters.capacity.includes(product.capacity)
+    ) {
+      return false;
+    }
+    if (
+      selectedFilters.application.length > 0 &&
+      !selectedFilters.application.includes(product.application)
+    ) {
+      return false;
+    }
+    if (
+      selectedFilters.lift.length > 0 &&
+      !selectedFilters.lift.includes(product.lift)
+    ) {
+      return false;
+    }
+    return true;
+  });
+}, [categoryProducts, selectedFilters]);
 
-  const handleToggleFilter = (
-    group: keyof SelectedFilters,
-    value: string
-  ) => {
-    setSelectedFilters((prev) => {
-      const current = prev[group];
-      const next = current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value];
-      return { ...prev, [group]: next };
-    });
-  };
+const handleToggleFilter = (
+  group: keyof SelectedFilters,
+  value: string
+) => {
+  setSelectedFilters((prev) => {
+    const current = prev[group];
+    const next = current.includes(value)
+      ? current.filter((item) => item !== value)
+      : [...current, value];
+    return { ...prev, [group]: next };
+  });
+};
 
-  const toggleCompare = (id: number) => {
-    setCompareProducts((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : current.length < 3
-          ? [...current, id]
-          : current
-    );
-  };
+const toggleCompare = (id: number) => {
+  setCompareProducts((current) =>
+    current.includes(id)
+      ? current.filter((item) => item !== id)
+      : current.length < 3
+        ? [...current, id]
+        : current
+  );
+};
 
-  return (
+return (
+  <>
+    <Breadcrumb
+      items={[
+        { label: "Home", href: "/" },
+        { label: "Products", href: "/products" },
+        { label: pageTitle },
+      ]}
+    />
+
     <div className="mx-auto max-w-[1600px] px-6 pt-4 pb-10 lg:px-10 lg:pt-5 lg:pb-14">
       <div className="grid gap-8 lg:grid-cols-[260px_1fr] lg:items-start">
         <ProductFilterSidebar
           availabilityOptions={availabilityOptions}
+          brandOptions={brandOptions}
           capacityOptions={capacityOptions}
           applicationOptions={applicationOptions}
           liftOptions={liftOptions}
@@ -129,6 +208,7 @@ export default function CategoryProductsView({
 
         <CategoryProductGrid
           title={pageTitle}
+          hasData={!loaded || categoryProducts.length > 0}
           filteredProducts={filteredProducts}
           compareProducts={compareProducts}
           onToggleCompare={toggleCompare}
@@ -141,5 +221,6 @@ export default function CategoryProductsView({
         />
       </div>
     </div>
-  );
+  </>
+);
 }

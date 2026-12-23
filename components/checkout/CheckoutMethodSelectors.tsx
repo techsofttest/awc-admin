@@ -6,6 +6,8 @@ export type PaymentMethod = "po" | "wire" | "card";
 type CheckoutMethodSelectorsProps = {
   shippingMethod: ShippingMethod;
   onChangeShipping: (method: ShippingMethod) => void;
+  standardFee?: number;
+  expressFee?: number;
   paymentMethod: PaymentMethod;
   onChangePayment: (method: PaymentMethod) => void;
 };
@@ -13,6 +15,8 @@ type CheckoutMethodSelectorsProps = {
 export default function CheckoutMethodSelectors({
   shippingMethod,
   onChangeShipping,
+  standardFee,
+  expressFee,
   paymentMethod,
   onChangePayment,
 }: CheckoutMethodSelectorsProps) {
@@ -26,11 +30,10 @@ export default function CheckoutMethodSelectors({
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <label
-            className={`flex cursor-pointer items-start gap-3 rounded-sm border p-4 transition-colors ${
-              shippingMethod === "standard"
+            className={`flex cursor-pointer items-start gap-3 rounded-sm border p-4 transition-colors ${shippingMethod === "standard"
                 ? "border-[#E46A2A] bg-[#E46A2A]/5"
                 : "border-[#E5E1D8] hover:border-[#747773]"
-            }`}
+              }`}
           >
             <input
               type="radio"
@@ -39,22 +42,28 @@ export default function CheckoutMethodSelectors({
               onChange={() => onChangeShipping("standard")}
               className="mt-1 accent-[#E46A2A]"
             />
-            <div>
-              <p className="text-sm font-semibold text-[#25282A]">
-                Standard Industrial Freight
-              </p>
-              <p className="mt-0.5 text-xs text-[#747773]">
-                Palletized / crated LTL delivery (5–10 business days)
-              </p>
-            </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-[#25282A]">
+                    Standard Industrial Freight
+                  </p>
+                  {typeof standardFee === "number" && (
+                    <span className="text-xs font-semibold text-[#E46A2A]">
+                      ${standardFee.toLocaleString("en-US")}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-[#747773]">
+                  Palletized / crated LTL delivery (5–10 business days)
+                </p>
+              </div>
           </label>
 
           <label
-            className={`flex cursor-pointer items-start gap-3 rounded-sm border p-4 transition-colors ${
-              shippingMethod === "express"
+            className={`flex cursor-pointer items-start gap-3 rounded-sm border p-4 transition-colors ${shippingMethod === "express"
                 ? "border-[#E46A2A] bg-[#E46A2A]/5"
                 : "border-[#E5E1D8] hover:border-[#747773]"
-            }`}
+              }`}
           >
             <input
               type="radio"
@@ -63,14 +72,21 @@ export default function CheckoutMethodSelectors({
               onChange={() => onChangeShipping("express")}
               className="mt-1 accent-[#E46A2A]"
             />
-            <div>
-              <p className="text-sm font-semibold text-[#25282A]">
-                Expedited Dedicated Carrier
-              </p>
-              <p className="mt-0.5 text-xs text-[#747773]">
-                Priority dispatch for urgent plant downtime (2–4 days)
-              </p>
-            </div>
+              <div className="flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-semibold text-[#25282A]">
+                    Expedited Dedicated Carrier
+                  </p>
+                  {typeof expressFee === "number" && (
+                    <span className="text-xs font-semibold text-[#E46A2A]">
+                      ${expressFee.toLocaleString("en-US")}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs text-[#747773]">
+                  Priority dispatch for urgent plant downtime (2–4 days)
+                </p>
+              </div>
           </label>
         </div>
       </div>
@@ -83,11 +99,10 @@ export default function CheckoutMethodSelectors({
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <label
-            className={`flex cursor-pointer items-center gap-2.5 rounded-sm border p-3.5 text-xs font-semibold transition-colors ${
-              paymentMethod === "po"
+            className={`flex cursor-pointer items-center gap-2.5 rounded-sm border p-3.5 text-xs font-semibold transition-colors ${paymentMethod === "po"
                 ? "border-[#E46A2A] bg-[#E46A2A]/5 text-[#25282A]"
                 : "border-[#E5E1D8] text-[#747773] hover:border-[#747773]"
-            }`}
+              }`}
           >
             <input
               type="radio"
@@ -101,11 +116,10 @@ export default function CheckoutMethodSelectors({
           </label>
 
           <label
-            className={`flex cursor-pointer items-center gap-2.5 rounded-sm border p-3.5 text-xs font-semibold transition-colors ${
-              paymentMethod === "wire"
+            className={`flex cursor-pointer items-center gap-2.5 rounded-sm border p-3.5 text-xs font-semibold transition-colors ${paymentMethod === "wire"
                 ? "border-[#E46A2A] bg-[#E46A2A]/5 text-[#25282A]"
                 : "border-[#E5E1D8] text-[#747773] hover:border-[#747773]"
-            }`}
+              }`}
           >
             <input
               type="radio"
@@ -119,11 +133,10 @@ export default function CheckoutMethodSelectors({
           </label>
 
           <label
-            className={`flex cursor-pointer items-center gap-2.5 rounded-sm border p-3.5 text-xs font-semibold transition-colors ${
-              paymentMethod === "card"
+            className={`flex cursor-pointer items-center gap-2.5 rounded-sm border p-3.5 text-xs font-semibold transition-colors ${paymentMethod === "card"
                 ? "border-[#E46A2A] bg-[#E46A2A]/5 text-[#25282A]"
                 : "border-[#E5E1D8] text-[#747773] hover:border-[#747773]"
-            }`}
+              }`}
           >
             <input
               type="radio"

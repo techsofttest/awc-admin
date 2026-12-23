@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import { CartItem } from "@/context/CartContext";
 import { getProductMeta } from "@/data/products";
 import { toProductSlug } from "@/types/catalogue";
+import { resolveMediaUrl } from "@/lib/api";
 
 type CartItemRowProps = {
   item: CartItem;
@@ -21,7 +22,7 @@ export default function CartItemRow({
 }: CartItemRowProps) {
   const { product, quantity, selected } = item;
   const meta = getProductMeta(product);
-  const detailHref = `/product/${toProductSlug(product)}`;
+  const detailHref = `/product/${product.slug || toProductSlug(product)}`;
 
   return (
     <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -39,7 +40,7 @@ export default function CartItemRow({
           className="h-20 w-24 shrink-0 overflow-hidden rounded-xs bg-[#EAE8E2]"
         >
           <img
-            src={product.image}
+            src={resolveMediaUrl(product.image) || product.image}
             alt={product.name}
             className="h-full w-full object-cover"
           />
@@ -47,7 +48,7 @@ export default function CartItemRow({
 
         <div className="min-w-0">
           <span className="text-[11px] font-medium text-[#747773]">
-            {product.category}
+            {product.categoryName || product.category}
           </span>
           <Link
             href={detailHref}

@@ -12,18 +12,17 @@ import {
   Wrench,
 } from "lucide-react";
 import { Product } from "@/types/catalogue";
-import { ProductCatalogMeta } from "@/data/products";
 import { useCartContext } from "@/context/CartContext";
+import { formatUsdPrice } from "@/lib/api";
 
 type ProductOrderSidebarProps = {
   product: Product;
-  meta: ProductCatalogMeta;
 };
 
 export default function ProductOrderSidebar({
   product,
-  meta,
 }: ProductOrderSidebarProps) {
+  const price = formatUsdPrice(product.price);
   const [quantity, setQuantity] = useState(1);
   const [cartStatus, setCartStatus] = useState<"idle" | "loading" | "added">(
     "idle"
@@ -86,10 +85,12 @@ export default function ProductOrderSidebar({
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-[#747773]">
-          <span>Unit price</span>
-          <span className="font-semibold text-[#25282A]">{meta.price}</span>
-        </div>
+        {price && (
+          <div className="flex items-center justify-between text-xs text-[#747773]">
+            <span>Unit price</span>
+            <span className="font-semibold text-[#25282A]">{price}</span>
+          </div>
+        )}
       </div>
 
       {/* Sticky Primary & Secondary CTAs */}

@@ -6,6 +6,7 @@ import { useCartContext } from "@/context/CartContext";
 import { getProductMeta } from "@/data/products";
 import { toProductSlug } from "@/types/catalogue";
 import { Button } from "@/components/ui/Button";
+import { resolveMediaUrl } from "@/lib/api";
 
 export default function CartDrawer() {
   const {
@@ -24,8 +25,6 @@ export default function CartDrawer() {
     const unitPrice = Number.parseFloat(raw) || 0;
     return sum + unitPrice * item.quantity;
   }, 0);
-  const deliveryFee = items.length > 0 ? 150 : 0;
-  const total = subtotal + deliveryFee;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -62,7 +61,7 @@ export default function CartDrawer() {
           ) : (
             items.map(({ product, quantity }) => {
               const meta = getProductMeta(product);
-              const detailHref = `/product/${toProductSlug(product)}`;
+              const detailHref = `/product/${product.slug || toProductSlug(product)}`;
 
               return (
                 <div key={product.id} className="flex gap-3 py-4">
@@ -72,7 +71,7 @@ export default function CartDrawer() {
                     className="h-16 w-20 shrink-0 overflow-hidden rounded-xs bg-[#EAE8E2]"
                   >
                     <img
-                      src={product.image}
+                      src={resolveMediaUrl(product.image) || product.image}
                       alt={product.name}
                       className="h-full w-full object-cover"
                     />
@@ -142,53 +141,44 @@ export default function CartDrawer() {
         {/* Footer: Totals & Actions */}
         <div className="border-t border-[#E5E1D8] bg-[#F4F2ED]/60 px-5 py-4">
           <div className="space-y-1.5 text-xs">
-            <div className="flex justify-between text-[#747773]">
-              <span>Subtotal</span>
-              <span className="font-medium text-[#25282A]">
-                ${subtotal.toLocaleString("en-US")}
-              </span>
+              <div className="flex justify-between pt-1.5 text-sm font-bold text-[#25282A]">
+                <span>Subtotal</span>
+                <span>${subtotal.toLocaleString("en-US")}</span>
+              </div>
+              <p className="text-[11px] text-[#747773]">
+                Shipping calculated at checkout.
+              </p>
             </div>
-            <div className="flex justify-between text-[#747773]">
-              <span>Delivery fee</span>
-              <span className="font-medium text-[#25282A]">
-                ${deliveryFee.toLocaleString("en-US")}
-              </span>
-            </div>
-            <div className="flex justify-between pt-1.5 text-sm font-bold text-[#25282A]">
-              <span>Total</span>
-              <span>${total.toLocaleString("en-US")}</span>
-            </div>
-          </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <div onClick={closeDrawer}>
-              <Button
-                href="/cart"
-                variant="secondary"
-                color="dark"
-                size="sm"
-                icon={<ShoppingBag className="h-3.5 w-3.5" />}
-                iconPosition="left"
-                className="w-full justify-center"
-              >
-                Go to Cart
-              </Button>
-            </div>
-            <div onClick={closeDrawer}>
-              <Button
-                href="/checkout"
-                variant="primary"
-                color="orange"
-                size="sm"
-                icon={<ShieldCheck className="h-3.5 w-3.5" />}
-                iconPosition="left"
-                className="w-full justify-center"
-              >
-                Checkout
-              </Button>
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <div onClick={closeDrawer}>
+                <Button
+                  href="/cart"
+                  variant="secondary"
+                  color="dark"
+                  size="sm"
+                  icon={<ShoppingBag className="h-3.5 w-3.5" />}
+                  iconPosition="left"
+                  className="w-full justify-center"
+                >
+                  Go to Cart
+                </Button>
+              </div>
+              <div onClick={closeDrawer}>
+                <Button
+                  href="/checkout"
+                  variant="primary"
+                  color="orange"
+                  size="sm"
+                  icon={<ShieldCheck className="h-3.5 w-3.5" />}
+                  iconPosition="left"
+                  className="w-full justify-center"
+                >
+                  Checkout
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
       </aside>
     </div>
   );
