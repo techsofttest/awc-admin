@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowLeft, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { Order, OrderStatus } from "@/data/orders";

@@ -1,3 +1,5 @@
+"use client";
+
 import { ShieldCheck, Truck } from "lucide-react";
 import { CartItem } from "@/context/CartContext";
 import { getProductMeta } from "@/data/products";
