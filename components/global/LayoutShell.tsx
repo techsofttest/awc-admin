@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, Suspense } from "react";
 import Header from "@/components/global/Header";
 import Footer from "@/components/global/Footer";
 import SearchModal from "@/components/global/SearchModal";
@@ -22,7 +22,9 @@ function ShellContent({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <Header onOpenSearch={() => setSearchOpen(true)} />
+      <Suspense fallback={<div className="h-28 w-full border-b border-gray-200/80 bg-[#f8f9fa]" />}>
+        <Header onOpenSearch={() => setSearchOpen(true)} />
+      </Suspense>
 
       <SearchModal
         isOpen={searchOpen}
