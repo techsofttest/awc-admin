@@ -24,7 +24,11 @@ export default function ProductsListingView() {
     if (searchParams.get("brands") === "all") {
       setShowAllBrands(true);
     }
-  }, [searchParams]);
+    const urlSearch = searchParams.get("search");
+    if (urlSearch !== null) {
+      setSearchQuery(urlSearch);
+    }
+  }, [searchParams, setSearchQuery]);
 
   useEffect(() => {
     let active = true;

@@ -26,6 +26,29 @@ export function formatUsdPrice(price: string | null | undefined): string {
   return price.trim().startsWith("$") ? price.trim() : `$${price.trim()}`;
 }
 
+export function getImageWithFallback(
+  primary: string | null | undefined,
+  fallback: string | null | undefined
+): { src: string | undefined; fallbackSrc: string | undefined } {
+  const primaryUrl = resolveMediaUrl(primary);
+  const fallbackUrl = resolveMediaUrl(fallback);
+  return {
+    src: primaryUrl || fallbackUrl,
+    fallbackSrc: primaryUrl && fallbackUrl && primaryUrl !== fallbackUrl ? fallbackUrl : undefined,
+  };
+}
+
+export function applyImageFallback(
+  e: React.SyntheticEvent<HTMLImageElement>,
+  fallbackSrc?: string
+) {
+  if (!fallbackSrc) return;
+  const img = e.currentTarget;
+  if (img.dataset.fallbackApplied === "1") return;
+  img.dataset.fallbackApplied = "1";
+  img.src = fallbackSrc;
+}
+
 export interface ApiProduct {
   id: number;
   name: string;
@@ -34,6 +57,7 @@ export interface ApiProduct {
   code: string;
   price?: string | null;
   image: string | null;
+  image_url?: string | null;
   description: string | null;
   overview?: string | null;
   key_attributes?: ProductAttributePair[] | null;
@@ -73,6 +97,7 @@ export function mapApiProduct(p: ApiProduct): Product {
     code: p.code,
     price: p.price || "",
     image: p.image || "",
+    imageUrl: p.image_url || "",
     description: p.description || "",
     overview: p.overview || "",
     keyAttributes: Array.isArray(p.key_attributes) ? p.key_attributes : undefined,

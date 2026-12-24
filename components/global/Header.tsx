@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
   LogOut,
@@ -12,29 +13,43 @@ import {
   User,
   X,
 } from "lucide-react";
-import { ProductCategory } from "@/types/catalogue";
-
-const ribbonCategories: { title: string; matchingCategory: ProductCategory }[] = [
-  { title: "Hoist", matchingCategory: "Electric chain hoists" },
-  { title: "End trucks", matchingCategory: "All products" },
-  { title: "Overhead Cranes & Gantry Cranes", matchingCategory: "Cranes" },
-  { title: "Custom Engineered Products", matchingCategory: "All products" },
-  { title: "Automated Cranes", matchingCategory: "Cranes" },
-  { title: "Automation & Controls", matchingCategory: "All products" },
-];
-import { useSearchContext } from "@/context/SearchContext";
+import { API_BASE } from "@/lib/api";
 import { useCartContext } from "@/context/CartContext";
 import { useAuthContext } from "@/context/AuthContext";
+
+interface HeaderCategory {
+  id: number;
+  name: string;
+  slug: string;
+}
 
 type HeaderProps = {
   onOpenSearch: () => void;
 };
 
 export default function Header({ onOpenSearch }: HeaderProps) {
+  const router = useRouter();
+  const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { activeCategory, setActiveCategory } = useSearchContext();
+  const [categories, setCategories] = useState<HeaderCategory[]>([]);
   const { totalCount } = useCartContext();
   const { user, initials, openLoginModal, logout } = useAuthContext();
+
+  useEffect(() => {
+    let active = true;
+
+    fetch(`${API_BASE}/api/v1/categories`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !payload?.data || !Array.isArray(payload.data)) return;
+        setCategories(payload.data as HeaderCategory[]);
+      })
+      .catch(() => { });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const isDragging = useRef(false);
@@ -65,16 +80,12 @@ export default function Header({ onOpenSearch }: HeaderProps) {
     isDragging.current = false;
   };
 
-  const handleCategoryClick = (cat: ProductCategory) => {
+  const handleCategoryClick = (slug: string) => {
     if (hasMoved.current) {
       return;
     }
-    setActiveCategory(cat);
     setMobileMenuOpen(false);
-    const target = document.getElementById("products");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    router.push(`/products/${slug}`);
   };
 
   return (
@@ -113,6 +124,12 @@ export default function Header({ onOpenSearch }: HeaderProps) {
             className="text-sm font-medium text-[#25282A] transition-colors hover:text-[#E46A2A]"
           >
             Resources
+          </Link>
+          <Link
+            href="/news"
+            className="text-sm font-medium text-[#25282A] transition-colors hover:text-[#E46A2A]"
+          >
+            News &amp; Updates
           </Link>
         </nav>
 
@@ -257,22 +274,20 @@ export default function Header({ onOpenSearch }: HeaderProps) {
             onMouseLeave={onMouseUpOrLeave}
             className="flex cursor-grab select-none items-center gap-2 overflow-x-auto py-2.5 active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {ribbonCategories.map((item) => {
-              const isSelected =
-                activeCategory === item.matchingCategory &&
-                item.matchingCategory !== "All products";
+            {categories.map((cat) => {
+              const isSelected = pathname === `/products/${cat.slug}`;
 
               return (
                 <button
-                  key={item.title}
+                  key={cat.id}
                   type="button"
-                  onClick={() => handleCategoryClick(item.matchingCategory)}
+                  onClick={() => handleCategoryClick(cat.slug)}
                   className={`inline-flex shrink-0 items-center px-4 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors rounded-md ${isSelected
                     ? "bg-[#E46A2A] text-white shadow-xs"
                     : "text-gray-700 hover:bg-white/80 hover:text-black"
                     }`}
                 >
-                  {item.title}
+                  {cat.name}
                 </button>
               );
             })}
@@ -296,6 +311,9 @@ export default function Header({ onOpenSearch }: HeaderProps) {
             <Link href="/resources" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
               Resources
             </Link>
+            <Link href="/news" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
+              News &amp; Updates
+            </Link>
             <a
               href="#contact"
               onClick={() => setMobileMenuOpen(false)}
@@ -311,14 +329,14 @@ export default function Header({ onOpenSearch }: HeaderProps) {
               Product Categories
             </p>
             <div className="grid grid-cols-2 gap-2">
-              {ribbonCategories.map((item) => (
+              {categories.map((cat) => (
                 <button
-                  key={item.title}
+                  key={cat.id}
                   type="button"
-                  onClick={() => handleCategoryClick(item.matchingCategory)}
+                  onClick={() => handleCategoryClick(cat.slug)}
                   className="p-2 text-left text-xs text-gray-700 hover:text-black"
                 >
-                  <span className="line-clamp-1">{item.title}</span>
+                  <span className="line-clamp-1">{cat.name}</span>
                 </button>
               ))}
             </div>

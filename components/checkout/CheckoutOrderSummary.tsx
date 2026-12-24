@@ -1,7 +1,7 @@
 import { ShieldCheck, Truck } from "lucide-react";
 import { CartItem } from "@/context/CartContext";
 import { getProductMeta } from "@/data/products";
-import { resolveMediaUrl } from "@/lib/api";
+import { applyImageFallback, getImageWithFallback } from "@/lib/api";
 import {
   PaymentMethod,
   ShippingMethod,
@@ -42,17 +42,21 @@ export default function CheckoutOrderSummary({
       <div className="custom-scrollbar mt-4 h-56 divide-y divide-[#E5E1D8] overflow-y-auto border-b border-[#E5E1D8] pr-1 pb-3">
         {items.map(({ product, quantity }) => {
           const meta = getProductMeta(product);
+          const { src: imgSrc, fallbackSrc } = getImageWithFallback(product.image, product.imageUrl);
           return (
             <div
               key={product.id}
               className="flex items-center justify-between gap-3 py-2.5 first:pt-0"
             >
               <div className="flex min-w-0 items-center gap-2.5">
-                <img
-                  src={resolveMediaUrl(product.image) || product.image}
-                  alt={product.name}
-                  className="h-10 w-12 shrink-0 rounded-xs bg-[#EAE8E2] object-cover"
-                />
+                {imgSrc && (
+                  <img
+                    src={imgSrc}
+                    alt={product.name}
+                    onError={(e) => applyImageFallback(e, fallbackSrc)}
+                    className="h-10 w-12 shrink-0 rounded-xs bg-[#EAE8E2] object-cover"
+                  />
+                )}
                 <div className="min-w-0">
                   <p className="truncate text-xs font-medium text-[#25282A]">
                     {product.name}

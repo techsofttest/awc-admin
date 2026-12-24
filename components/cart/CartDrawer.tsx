@@ -6,7 +6,7 @@ import { useCartContext } from "@/context/CartContext";
 import { getProductMeta } from "@/data/products";
 import { toProductSlug } from "@/types/catalogue";
 import { Button } from "@/components/ui/Button";
-import { resolveMediaUrl } from "@/lib/api";
+import { applyImageFallback, getImageWithFallback } from "@/lib/api";
 
 export default function CartDrawer() {
   const {
@@ -62,6 +62,7 @@ export default function CartDrawer() {
             items.map(({ product, quantity }) => {
               const meta = getProductMeta(product);
               const detailHref = `/product/${product.slug || toProductSlug(product)}`;
+              const { src: imgSrc, fallbackSrc } = getImageWithFallback(product.image, product.imageUrl);
 
               return (
                 <div key={product.id} className="flex gap-3 py-4">
@@ -70,11 +71,14 @@ export default function CartDrawer() {
                     onClick={closeDrawer}
                     className="h-16 w-20 shrink-0 overflow-hidden rounded-xs bg-[#EAE8E2]"
                   >
-                    <img
-                      src={resolveMediaUrl(product.image) || product.image}
-                      alt={product.name}
-                      className="h-full w-full object-cover"
-                    />
+                    {imgSrc && (
+                      <img
+                        src={imgSrc}
+                        alt={product.name}
+                        onError={(e) => applyImageFallback(e, fallbackSrc)}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
                   </Link>
 
                   <div className="min-w-0 flex-1">
@@ -141,44 +145,44 @@ export default function CartDrawer() {
         {/* Footer: Totals & Actions */}
         <div className="border-t border-[#E5E1D8] bg-[#F4F2ED]/60 px-5 py-4">
           <div className="space-y-1.5 text-xs">
-              <div className="flex justify-between pt-1.5 text-sm font-bold text-[#25282A]">
-                <span>Subtotal</span>
-                <span>${subtotal.toLocaleString("en-US")}</span>
-              </div>
-              <p className="text-[11px] text-[#747773]">
-                Shipping calculated at checkout.
-              </p>
+            <div className="flex justify-between pt-1.5 text-sm font-bold text-[#25282A]">
+              <span>Subtotal</span>
+              <span>${subtotal.toLocaleString("en-US")}</span>
             </div>
+            <p className="text-[11px] text-[#747773]">
+              Shipping calculated at checkout.
+            </p>
+          </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2.5">
-              <div onClick={closeDrawer}>
-                <Button
-                  href="/cart"
-                  variant="secondary"
-                  color="dark"
-                  size="sm"
-                  icon={<ShoppingBag className="h-3.5 w-3.5" />}
-                  iconPosition="left"
-                  className="w-full justify-center"
-                >
-                  Go to Cart
-                </Button>
-              </div>
-              <div onClick={closeDrawer}>
-                <Button
-                  href="/checkout"
-                  variant="primary"
-                  color="orange"
-                  size="sm"
-                  icon={<ShieldCheck className="h-3.5 w-3.5" />}
-                  iconPosition="left"
-                  className="w-full justify-center"
-                >
-                  Checkout
-                </Button>
-              </div>
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            <div onClick={closeDrawer}>
+              <Button
+                href="/cart"
+                variant="secondary"
+                color="dark"
+                size="sm"
+                icon={<ShoppingBag className="h-3.5 w-3.5" />}
+                iconPosition="left"
+                className="w-full justify-center"
+              >
+                Go to Cart
+              </Button>
+            </div>
+            <div onClick={closeDrawer}>
+              <Button
+                href="/checkout"
+                variant="primary"
+                color="orange"
+                size="sm"
+                icon={<ShieldCheck className="h-3.5 w-3.5" />}
+                iconPosition="left"
+                className="w-full justify-center"
+              >
+                Checkout
+              </Button>
             </div>
           </div>
+        </div>
       </aside>
     </div>
   );

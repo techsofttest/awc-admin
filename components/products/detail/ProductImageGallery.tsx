@@ -2,16 +2,18 @@
 
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { resolveMediaUrl } from "@/lib/api";
+import { applyImageFallback, getImageWithFallback } from "@/lib/api";
 
 type ProductImageGalleryProps = {
   images: string[];
+  fallbackImage?: string;
   productName: string;
   fullName: string;
 };
 
 export default function ProductImageGallery({
   images,
+  fallbackImage,
   productName,
   fullName,
 }: ProductImageGalleryProps) {
@@ -55,15 +57,21 @@ export default function ProductImageGallery({
         onMouseLeave={() => setIsZoomed(false)}
         onMouseMove={handleMouseMove}
       >
-        <img
-          src={resolveMediaUrl(images[activeImageIndex]) || images[activeImageIndex]}
-          alt={fullName}
-          style={{
-            transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-          }}
-          className={`h-full w-full object-cover transition-transform duration-200 ease-out ${isZoomed ? "scale-[1.75]" : "scale-100"
-            }`}
-        />
+        {(() => {
+          const { src, fallbackSrc } = getImageWithFallback(images[activeImageIndex], fallbackImage);
+          return src ? (
+            <img
+              src={src}
+              alt={fullName}
+              onError={(e) => applyImageFallback(e, fallbackSrc)}
+              style={{
+                transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+              }}
+              className={`h-full w-full object-cover transition-transform duration-200 ease-out ${isZoomed ? "scale-[1.75]" : "scale-100"
+                }`}
+            />
+          ) : null;
+        })()}
 
         {/* Carousel Controllers (No Indicators) */}
         <button
@@ -99,23 +107,29 @@ export default function ProductImageGallery({
           ref={thumbStripRef}
           className="flex flex-1 items-center gap-2.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {images.map((imgSrc, idx) => (
-            <button
-              key={`${imgSrc}-${idx}`}
-              type="button"
-              onClick={() => setActiveImageIndex(idx)}
-              className={`h-14 w-14 shrink-0 overflow-hidden rounded-xs border-2 bg-white p-0.5 transition-colors ${activeImageIndex === idx
-                ? "border-[#E46A2A]"
-                : "border-[#E5E1D8] hover:border-[#747773]"
-                }`}
-            >
-              <img
-                src={imgSrc}
-                alt={`${productName} ${idx + 1}`}
-                className="h-full w-full object-cover"
-              />
-            </button>
-          ))}
+          {images.map((rawSrc, idx) => {
+            const { src: thumbSrc, fallbackSrc: thumbFallback } = getImageWithFallback(rawSrc, fallbackImage);
+            return (
+              <button
+                key={`${rawSrc}-${idx}`}
+                type="button"
+                onClick={() => setActiveImageIndex(idx)}
+                className={`h-14 w-14 shrink-0 overflow-hidden rounded-xs border-2 bg-white p-0.5 transition-colors ${activeImageIndex === idx
+                  ? "border-[#E46A2A]"
+                  : "border-[#E5E1D8] hover:border-[#747773]"
+                  }`}
+              >
+                {thumbSrc && (
+                  <img
+                    src={thumbSrc}
+                    alt={`${productName} ${idx + 1}`}
+                    onError={(e) => applyImageFallback(e, thumbFallback)}
+                    className="h-full w-full object-cover"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
 
         <button

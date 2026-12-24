@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { CartItem } from "@/context/CartContext";
 import { getProductMeta } from "@/data/products";
 import { toProductSlug } from "@/types/catalogue";
-import { resolveMediaUrl } from "@/lib/api";
+import { applyImageFallback, getImageWithFallback } from "@/lib/api";
 
 type CartItemRowProps = {
   item: CartItem;
@@ -23,6 +23,7 @@ export default function CartItemRow({
   const { product, quantity, selected } = item;
   const meta = getProductMeta(product);
   const detailHref = `/product/${product.slug || toProductSlug(product)}`;
+  const { src: imgSrc, fallbackSrc } = getImageWithFallback(product.image, product.imageUrl);
 
   return (
     <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -39,11 +40,14 @@ export default function CartItemRow({
           href={detailHref}
           className="h-20 w-24 shrink-0 overflow-hidden rounded-xs bg-[#EAE8E2]"
         >
-          <img
-            src={resolveMediaUrl(product.image) || product.image}
-            alt={product.name}
-            className="h-full w-full object-cover"
-          />
+          {imgSrc && (
+            <img
+              src={imgSrc}
+              alt={product.name}
+              onError={(e) => applyImageFallback(e, fallbackSrc)}
+              className="h-full w-full object-cover"
+            />
+          )}
         </Link>
 
         <div className="min-w-0">

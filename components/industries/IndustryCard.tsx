@@ -1,34 +1,22 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { IndustryItem } from "@/types/catalogue";
+import { applyImageFallback, getImageWithFallback } from "@/lib/api";
+
+export type DbIndustryItem = IndustryItem & {
+  id?: number;
+  slug?: string;
+  image_url?: string | null;
+  recommended_equipment?: string | null;
+};
 
 type IndustryCardProps = {
-  industry: IndustryItem;
-  index: number;
+  industry: DbIndustryItem;
+  index?: number;
 };
 
-const industryImages = [
-  "/banner/b1.png",
-  "/banner/b2.png",
-  "/banner/b3.png",
-  "/banner/b4.png",
-  "/banner/b6.png",
-  "/banner/b7.png",
-];
-
-const recommendedEquipment: Record<string, string> = {
-  Manufacturing: "Electric Chain Hoists & Jib Cranes",
-  "Steel & Metal": "Heavy Wire Rope Hoists & Bridge Cranes",
-  Logistics: "Portal Gantry Systems & Spreader Beams",
-  "Energy & Power": "High-Capacity Wire Rope Hoists",
-  Construction: "Manual Chain Blocks & Gantry Cranes",
-  "Automotive & Assembly": "VFD-Controlled Overhead Cranes",
-};
-
-export default function IndustryCard({ industry, index }: IndustryCardProps) {
-  const imageSrc = industryImages[index % industryImages.length];
-  const equipment =
-    recommendedEquipment[industry.title] ?? "Overhead Cranes & Hoists";
+export default function IndustryCard({ industry }: IndustryCardProps) {
+  const { src: imageUrl, fallbackSrc } = getImageWithFallback(industry.image, industry.image_url);
 
   return (
     <Link
@@ -37,25 +25,34 @@ export default function IndustryCard({ industry, index }: IndustryCardProps) {
     >
       <div>
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAE8E2]">
-          <img
-            src={imageSrc}
-            alt={industry.title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-            loading="lazy"
-          />
+          {imageUrl && (
+            <img
+              src={imageUrl}
+              alt={industry.title}
+              onError={(e) => applyImageFallback(e, fallbackSrc)}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+          )}
         </div>
 
         <div className="p-6 pb-0">
           <h2 className="font-[family-name:var(--font-space-grotesk)] text-xl font-semibold text-[#25282A] transition-colors group-hover:text-[#E46A2A]">
             {industry.title}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-[#747773]">
-            {industry.description}
-          </p>
-          <p className="mt-3 text-xs text-[#747773]">
-            Key systems:{" "}
-            <span className="font-semibold text-[#25282A]">{equipment}</span>
-          </p>
+          {industry.description && (
+            <p className="mt-2 text-sm leading-6 text-[#747773]">
+              {industry.description}
+            </p>
+          )}
+          {industry.recommended_equipment && (
+            <p className="mt-3 text-xs text-[#747773]">
+              Key systems:{" "}
+              <span className="font-semibold text-[#25282A]">
+                {industry.recommended_equipment}
+              </span>
+            </p>
+          )}
         </div>
       </div>
 

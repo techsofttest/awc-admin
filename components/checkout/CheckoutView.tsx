@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { useCartContext } from "@/context/CartContext";
+import { useAuthContext } from "@/context/AuthContext";
 import { Button } from "@/components/ui/Button";
 import { API_BASE } from "@/lib/api";
 import CheckoutStatusState from "@/components/checkout/CheckoutStatusState";
@@ -14,35 +16,18 @@ import CheckoutMethodSelectors, {
   ShippingMethod,
 } from "@/components/checkout/CheckoutMethodSelectors";
 import CheckoutOrderSummary from "@/components/checkout/CheckoutOrderSummary";
-import OrderSuccessModal from "@/components/checkout/OrderSuccessModal";
 
 export default function CheckoutView() {
+  const router = useRouter();
   const { selectedItems, clearCart } = useCartContext();
+  const { user, token } = useAuthContext();
   const [shippingMethod, setShippingMethod] =
     useState<ShippingMethod>("standard");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("po");
-  const [orderPlaced, setOrderPlaced] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [standardFee, setStandardFee] = useState<number>(0);
   const [expressFee, setExpressFee] = useState<number>(0);
-
-  useEffect(() => {
-    let active = true;
-
-    fetch(`${API_BASE}/api/v1/settings`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (!active || !payload?.flat) return;
-        const std = Number.parseFloat(String(payload.flat.shipping_standard_fee ?? ""));
-        const exp = Number.parseFloat(String(payload.flat.shipping_express_fee ?? ""));
-        if (!Number.isNaN(std)) setStandardFee(std);
-        if (!Number.isNaN(exp)) setExpressFee(exp);
-      })
-      .catch(() => { });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const [addressValues, setAddressValues] =
     useState<CheckoutAddressFormValues>({
@@ -61,13 +46,101 @@ export default function CheckoutView() {
       deliveryNotes: "",
     });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!user) return;
+    setAddressValues((prev) => ({
+      ...prev,
+      company: prev.company || user.company || "",
+      taxId: prev.taxId || user.taxId || "",
+      contactName: prev.contactName || user.name || "",
+      email: prev.email || user.email || "",
+      phone: prev.phone || user.phone || "",
+    }));
+  }, [user]);
+
+  useEffect(() => {
+    let active = true;
+
+    fetch(`${API_BASE}/api/v1/settings`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !payload?.flat) return;
+        const std = Number.parseFloat(String(payload.flat.shipping_standard_fee ?? ""));
+        const exp = Number.parseFloat(String(payload.flat.shipping_express_fee ?? ""));
+        if (!Number.isNaN(std)) setStandardFee(std);
+        if (!Number.isNaN(exp)) setExpressFee(exp);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setOrderPlaced(true);
-    clearCart();
+    if (submitting) return;
+    setError(null);
+    setSubmitting(true);
+
+    try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      };
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+
+      const res = await fetch(`${API_BASE}/api/v1/orders`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          company: addressValues.company || null,
+          tax_id: addressValues.taxId || null,
+          po_number: addressValues.poNumber || null,
+          contact_name: addressValues.contactName,
+          email: addressValues.email,
+          phone: addressValues.phone,
+          address: addressValues.address,
+          address_line2: addressValues.addressLine2 || null,
+          city: addressValues.city,
+          state: addressValues.state || null,
+          postal_code: addressValues.postalCode,
+          country: addressValues.country,
+          delivery_notes: addressValues.deliveryNotes || null,
+          shipping_method: shippingMethod,
+          payment_method: paymentMethod,
+          items: selectedItems.map((item) => ({
+            product_id: item.product.id,
+            quantity: item.quantity,
+          })),
+        }),
+      });
+
+      const payload = await res.json().catch(() => null);
+      if (!res.ok || !payload?.data) {
+        throw new Error(
+          payload?.message || "Unable to place your order. Please check your details."
+        );
+      }
+
+      const order = payload.data as {
+        order_number: string;
+        transaction_id: string;
+      };
+
+      clearCart();
+      router.push(
+        `/checkout/thank-you?order=${encodeURIComponent(order.order_number)}&txn=${encodeURIComponent(order.transaction_id)}`
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to place order.");
+      setSubmitting(false);
+    }
   };
 
-  if (!orderPlaced && selectedItems.length === 0) {
+  if (selectedItems.length === 0 && !submitting) {
     return <CheckoutStatusState type="empty" />;
   }
 
@@ -81,6 +154,12 @@ export default function CheckoutView() {
       <h1 className="mb-5 font-[family-name:var(--font-space-grotesk)] text-2xl font-semibold tracking-tight text-[#25282A] sm:text-3xl">
         Checkout
       </h1>
+
+      {error && (
+        <div className="mb-5 rounded-sm border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
       <form
         onSubmit={handleSubmit}
@@ -107,11 +186,12 @@ export default function CheckoutView() {
               variant="primary"
               color="orange"
               size="lg"
+              disabled={submitting}
               icon={<ShieldCheck className="h-4 w-4" />}
               iconPosition="left"
-              className="w-full justify-center sm:w-auto sm:min-w-[240px]"
+              className="w-full justify-center sm:w-auto sm:min-w-[240px] disabled:opacity-60"
             >
-              Place Order
+              {submitting ? "Placing Order..." : "Place Order"}
             </Button>
           </div>
         </div>
@@ -125,8 +205,6 @@ export default function CheckoutView() {
           paymentMethod={paymentMethod}
         />
       </form>
-
-      <OrderSuccessModal isOpen={orderPlaced} />
     </section>
   );
 }

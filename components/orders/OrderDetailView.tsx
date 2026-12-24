@@ -3,6 +3,7 @@ import { ArrowLeft, MapPin, ShieldCheck, Truck } from "lucide-react";
 import { Order, OrderStatus } from "@/data/orders";
 import { getProductMeta } from "@/data/products";
 import { toProductSlug } from "@/types/catalogue";
+import { applyImageFallback, getImageWithFallback } from "@/lib/api";
 import { Button } from "@/components/ui/Button";
 
 type OrderDetailViewProps = {
@@ -58,6 +59,7 @@ export default function OrderDetailView({ order }: OrderDetailViewProps) {
             <div className="mt-4 divide-y divide-[#E5E1D8]">
               {order.items.map(({ product, quantity, unitPrice }) => {
                 const meta = getProductMeta(product);
+                const { src: imgSrc, fallbackSrc } = getImageWithFallback(product.image, product.imageUrl);
                 return (
                   <div
                     key={product.id}
@@ -65,14 +67,17 @@ export default function OrderDetailView({ order }: OrderDetailViewProps) {
                   >
                     <div className="flex items-start gap-3.5">
                       <Link
-                        href={`/product/${toProductSlug(product)}`}
+                        href={`/product/${product.slug || toProductSlug(product)}`}
                         className="h-16 w-20 shrink-0 overflow-hidden rounded-xs bg-[#EAE8E2]"
                       >
-                        <img
-                          src={product.image}
-                          alt={product.name}
-                          className="h-full w-full object-cover"
-                        />
+                        {imgSrc && (
+                          <img
+                            src={imgSrc}
+                            alt={product.name}
+                            onError={(e) => applyImageFallback(e, fallbackSrc)}
+                            className="h-full w-full object-cover"
+                          />
+                        )}
                       </Link>
                       <div>
                         <p className="text-[11px] font-medium text-[#747773]">

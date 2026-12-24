@@ -65,6 +65,7 @@ export type Product = {
   code: string;
   price?: string;
   image: string;
+  imageUrl?: string;
   description: string;
   overview?: string;
   keyAttributes?: ProductAttributePair[];

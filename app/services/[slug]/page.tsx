@@ -1,15 +1,5 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
-import Breadcrumb from "@/components/ui/Breadcrumb";
-import ServiceDetailView from "@/components/services/ServiceDetailView";
-import { services } from "@/data/catalogue";
-import { toServiceSlug } from "@/types/catalogue";
-
-export function generateStaticParams() {
-  return services.map((service) => ({
-    slug: toServiceSlug(service.title),
-  }));
-}
+import ServiceDetailClient from "@/components/services/ServiceDetailClient";
 
 async function ServiceDetailContent({
   params,
@@ -17,25 +7,8 @@ async function ServiceDetailContent({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = services.find((item) => toServiceSlug(item.title) === slug);
 
-  if (!service) {
-    notFound();
-  }
-
-  return (
-    <>
-      <Breadcrumb
-        items={[
-          { label: "Home", href: "/" },
-          { label: "Services", href: "/services" },
-          { label: service.title },
-        ]}
-      />
-
-      <ServiceDetailView service={service} />
-    </>
-  );
+  return <ServiceDetailClient slug={slug} />;
 }
 
 export default function ServiceDetailPage({
