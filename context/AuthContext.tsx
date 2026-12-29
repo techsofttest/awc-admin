@@ -16,6 +16,12 @@ export type AuthUser = {
   company: string;
   phone: string;
   taxId?: string;
+  address?: string;
+  addressLine2?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
   avatar?: string | null;
 };
 
@@ -240,6 +246,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           company: updates.company,
           phone: updates.phone,
           tax_id: updates.taxId,
+          address: updates.address,
+          address_line2: updates.addressLine2,
+          city: updates.city,
+          state: updates.state,
+          postal_code: updates.postalCode,
+          country: updates.country,
         }),
       }).catch(() => { });
     }

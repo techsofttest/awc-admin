@@ -20,7 +20,7 @@ import CheckoutOrderSummary from "@/components/checkout/CheckoutOrderSummary";
 export default function CheckoutView() {
   const router = useRouter();
   const { selectedItems, clearCart } = useCartContext();
-  const { user, token } = useAuthContext();
+  const { user, token, loginWithToken } = useAuthContext();
   const [shippingMethod, setShippingMethod] =
     useState<ShippingMethod>("standard");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("po");
@@ -55,6 +55,12 @@ export default function CheckoutView() {
       contactName: prev.contactName || user.name || "",
       email: prev.email || user.email || "",
       phone: prev.phone || user.phone || "",
+      address: prev.address || user.address || "",
+      addressLine2: prev.addressLine2 || user.addressLine2 || "",
+      city: prev.city || user.city || "",
+      state: prev.state || user.state || "",
+      postalCode: prev.postalCode || user.postalCode || "",
+      country: prev.country || user.country || "",
     }));
   }, [user]);
 
@@ -70,7 +76,7 @@ export default function CheckoutView() {
         if (!Number.isNaN(std)) setStandardFee(std);
         if (!Number.isNaN(exp)) setExpressFee(exp);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       active = false;
@@ -129,6 +135,10 @@ export default function CheckoutView() {
         order_number: string;
         transaction_id: string;
       };
+
+      if (user && token && !user.address && !user.city) {
+        await loginWithToken(token);
+      }
 
       clearCart();
       router.push(

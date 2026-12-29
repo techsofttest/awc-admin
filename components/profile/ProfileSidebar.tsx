@@ -1,4 +1,4 @@
-import { LogOut, Package, User } from "lucide-react";
+import { LogOut, MapPin, Package, User } from "lucide-react";
 
 export type ProfileTab = "profile" | "orders" | "addresses" | "tax";
 
@@ -12,6 +12,7 @@ type ProfileSidebarProps = {
 
 const navItems: { key: ProfileTab; label: string; icon: React.ReactNode }[] = [
   { key: "profile", label: "My Profile", icon: <User className="h-4 w-4" /> },
+  { key: "addresses", label: "Saved Address", icon: <MapPin className="h-4 w-4" /> },
   { key: "orders", label: "All Orders", icon: <Package className="h-4 w-4" /> },
 ];
 
@@ -44,11 +45,10 @@ export default function ProfileSidebar({
               key={item.key}
               type="button"
               onClick={() => onSelectTab(item.key)}
-              className={`flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-left text-xs font-medium transition-colors ${
-                isActive
+              className={`flex w-full items-center gap-2.5 rounded-sm px-3 py-2.5 text-left text-xs font-medium transition-colors ${isActive
                   ? "bg-[#F4F2ED] font-semibold text-[#E46A2A]"
                   : "text-[#25282A] hover:bg-[#F4F2ED]/60"
-              }`}
+                }`}
             >
               {item.icon}
               <span>{item.label}</span>

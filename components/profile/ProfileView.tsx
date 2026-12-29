@@ -9,6 +9,7 @@ import ProfileSidebar, {
 } from "@/components/profile/ProfileSidebar";
 import ProfileDetailsTab from "@/components/profile/ProfileDetailsTab";
 import ProfileOrdersTab from "@/components/profile/ProfileOrdersTab";
+import ProfileAddressesTab from "@/components/profile/ProfileAddressesTab";
 
 export default function ProfileView() {
   const { user, initials, openLoginModal, logout, updateProfile } =
@@ -48,15 +49,7 @@ export default function ProfileView() {
           {activeTab === "orders" && <ProfileOrdersTab />}
 
           {activeTab === "addresses" && (
-            <div>
-              <h1 className="font-[family-name:var(--font-space-grotesk)] text-xl font-semibold text-[#25282A]">
-                Saved Facility Addresses
-              </h1>
-              <p className="mt-2 text-sm text-[#747773]">
-                No saved facility addresses yet. Addresses entered during
-                checkout will appear here.
-              </p>
-            </div>
+            <ProfileAddressesTab user={user} onUpdate={updateProfile} />
           )}
 
           {activeTab === "tax" && (
