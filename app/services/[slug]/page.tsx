@@ -1,5 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import ServiceDetailClient from "@/components/services/ServiceDetailClient";
+import { fetchServiceMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return fetchServiceMetadata(slug);
+}
 
 async function ServiceDetailContent({
   params,

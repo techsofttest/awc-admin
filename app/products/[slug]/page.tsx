@@ -1,5 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import CategoryProductsView from "@/components/products/category/CategoryProductsView";
+import { fetchCategoryMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return fetchCategoryMetadata(slug);
+}
 
 async function CategoryProductsContent({
   params,

@@ -1,5 +1,16 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import NewsDetailClient from "@/components/news/NewsDetailClient";
+import { fetchNewsMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  return fetchNewsMetadata(slug);
+}
 
 async function NewsDetailContent({
   params,

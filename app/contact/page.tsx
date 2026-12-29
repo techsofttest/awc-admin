@@ -1,5 +1,16 @@
+import type { Metadata } from "next";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import ContactHeader from "@/components/contact/ContactHeader";
+import { fetchPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return fetchPageMetadata("contact", {
+    title: "Contact AWC | Engineering & Sales Support",
+    description:
+      "Get in touch with AWC for equipment inquiries, technical specifications, spare parts, or 24/7 field service support.",
+    path: "/contact",
+  });
+}
 import ContactForm from "@/components/contact/ContactForm";
 import ContactDetailsSidebar from "@/components/contact/ContactDetailsSidebar";
 
