@@ -5,7 +5,7 @@ import Link from "next/link";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import ServiceDetailView from "@/components/services/ServiceDetailView";
 import { ServiceItem } from "@/types/catalogue";
-import { API_BASE } from "@/lib/api";
+import { API_BASE, resolveMediaUrl } from "@/lib/api";
 import { Wrench } from "lucide-react";
 
 interface ApiService {
@@ -14,11 +14,21 @@ interface ApiService {
   title: string;
   slug: string | null;
   description: string | null;
+  overview_details?: string | null;
+  whats_included?: string[] | null;
   image: string | null;
+  image_url?: string | null;
+}
+
+interface LoadedService {
+  item: ServiceItem;
+  imageSrc: string | null;
+  overviewDetails: string | null;
+  whatsIncluded: string[];
 }
 
 export default function ServiceDetailClient({ slug }: { slug: string }) {
-  const [service, setService] = useState<ServiceItem | null>(null);
+  const [service, setService] = useState<LoadedService | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -35,10 +45,15 @@ export default function ServiceDetailClient({ slug }: { slug: string }) {
         }
         const s = payload.data as ApiService;
         setService({
-          number: s.number,
-          title: s.title,
-          description: s.description || "",
-          icon: Wrench,
+          item: {
+            number: s.number,
+            title: s.title,
+            description: s.description || "",
+            icon: Wrench,
+          },
+          imageSrc: resolveMediaUrl(s.image || s.image_url) || null,
+          overviewDetails: s.overview_details || null,
+          whatsIncluded: Array.isArray(s.whats_included) ? s.whats_included : [],
         });
       })
       .catch(() => {
@@ -82,12 +97,16 @@ export default function ServiceDetailClient({ slug }: { slug: string }) {
         items={[
           { label: "Home", href: "/" },
           { label: "Services", href: "/services" },
-          { label: service.title },
+          { label: service.item.title },
         ]}
       />
 
-      <ServiceDetailView service={service} />
+      <ServiceDetailView
+        service={service.item}
+        imageSrc={service.imageSrc}
+        overviewDetails={service.overviewDetails}
+        whatsIncluded={service.whatsIncluded}
+      />
     </>
   );
 }
-

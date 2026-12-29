@@ -3,14 +3,18 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
-import { services } from "@/data/catalogue";
 import { Button } from "@/components/ui/Button";
+import { API_BASE } from "@/lib/api";
+
+interface ApiServiceOption {
+  id: number;
+  title: string;
+}
 
 export default function ServiceQuoteForm() {
   const searchParams = useSearchParams();
-  const initialService = searchParams.get("service") ?? services[0]?.title ?? "";
-
-  const [serviceName, setServiceName] = useState(initialService);
+  const [servicesList, setServicesList] = useState<ApiServiceOption[]>([]);
+  const [serviceName, setServiceName] = useState(searchParams.get("service") ?? "");
   const [company, setCompany] = useState("");
   const [contactName, setContactName] = useState("");
   const [email, setEmail] = useState("");
@@ -18,7 +22,25 @@ export default function ServiceQuoteForm() {
   const [location, setLocation] = useState("");
   const [preferredDate, setPreferredDate] = useState("");
   const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`${API_BASE}/api/v1/services`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!active || !Array.isArray(payload?.data)) return;
+        const list = payload.data as ApiServiceOption[];
+        setServicesList(list);
+        setServiceName((prev) => prev || list[0]?.title || "");
+      })
+      .catch(() => { });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     const param = searchParams.get("service");
@@ -73,16 +95,73 @@ export default function ServiceQuoteForm() {
         </p>
 
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSubmitted(true);
+            onSubmit = { async(e) => {
+          e.preventDefault();
+        if (submitting) return;
+        setError(null);
+        setSubmitting(true);
+        try {
+              const composedMessage = [
+        `Service: ${serviceName}`,
+        location ? `Facility Location: ${location}` : null,
+        preferredDate ? `Preferred Date: ${preferredDate}` : null,
+        notes ? `Notes: ${notes}` : null,
+        ]
+        .filter(Boolean)
+        .join("\n");
+
+        const res = await fetch(`${API_BASE}/api/v1/inquiries`, {
+          method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        Accept: "application/json",
+                },
+        body: JSON.stringify({
+          name: contactName.trim(),
+        company: company.trim() || null,
+        email: email.trim(),
+        phone: phone.trim() || null,
+        subject: `Service Quote: ${serviceName}`,
+        message: composedMessage || `Service quote request for ${serviceName}`,
+                }),
+              });
+              const payload = await res.json().catch(() => null);
+        if (!res.ok) {
+                throw new Error(payload?.message || "Unable to submit service quote.");
+              }
+        setSubmitted(true);
+            } catch (err) {
+          setError(err instanceof Error ? err.message : "Failed to submit quote.");
+            } finally {
+          setSubmitting(false);
+            }
           }}
-          className="mt-6 grid gap-4 sm:grid-cols-2"
+        className="mt-6 grid gap-4 sm:grid-cols-2"
         >
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-[#747773]">
-              Selected Service *
-            </label>
+        {error && (
+          <div className="sm:col-span-2 rounded-sm border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+            {error}
+          </div>
+        )}
+
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-medium text-[#747773]">
+            Selected Service *
+          </label>
+          {servicesList.length > 0 ? (
+            <select
+              required
+              value={serviceName}
+              onChange={(e) => setServiceName(e.target.value)}
+              className="mt-1 w-full rounded-sm border border-[#E5E1D8] bg-[#F4F2ED]/60 px-3 py-2 text-sm font-semibold text-[#25282A] focus:border-[#E46A2A] focus:bg-white focus:outline-none"
+            >
+              {servicesList.map((srv) => (
+                <option key={srv.id} value={srv.title}>
+                  {srv.title}
+                </option>
+              ))}
+            </select>
+          ) : (
             <input
               type="text"
               required
@@ -90,131 +169,130 @@ export default function ServiceQuoteForm() {
               onChange={(e) => setServiceName(e.target.value)}
               className="mt-1 w-full rounded-sm border border-[#E5E1D8] bg-[#F4F2ED]/60 px-3 py-2 text-sm font-semibold text-[#25282A] focus:border-[#E46A2A] focus:bg-white focus:outline-none"
             />
-          </div>
+          )}
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#747773]">
-              Company / Facility Name *
-            </label>
-            <input
-              type="text"
-              required
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-medium text-[#747773]">
+            Company / Facility Name *
+          </label>
+          <input
+            type="text"
+            required
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#747773]">
-              Contact Person *
-            </label>
-            <input
-              type="text"
-              required
-              value={contactName}
-              onChange={(e) => setContactName(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-medium text-[#747773]">
+            Contact Person *
+          </label>
+          <input
+            type="text"
+            required
+            value={contactName}
+            onChange={(e) => setContactName(e.target.value)}
+            className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#747773]">
-              Business Email *
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className={`mt-1 w-full rounded-sm border px-3 py-2 text-sm text-[#25282A] focus:outline-none ${
-                isEmailValid
-                  ? "border-[#E5E1D8] focus:border-[#E46A2A]"
-                  : "border-red-500 focus:border-red-500"
+        <div>
+          <label className="block text-xs font-medium text-[#747773]">
+            Business Email *
+          </label>
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className={`mt-1 w-full rounded-sm border px-3 py-2 text-sm text-[#25282A] focus:outline-none ${isEmailValid
+                ? "border-[#E5E1D8] focus:border-[#E46A2A]"
+                : "border-red-500 focus:border-red-500"
               }`}
-            />
-            {!isEmailValid && (
-              <p className="mt-1 text-[11px] text-red-600">
-                Please enter a valid email address.
-              </p>
-            )}
-          </div>
+          />
+          {!isEmailValid && (
+            <p className="mt-1 text-[11px] text-red-600">
+              Please enter a valid email address.
+            </p>
+          )}
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#747773]">
-              Phone Number *
-            </label>
-            <input
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className={`mt-1 w-full rounded-sm border px-3 py-2 text-sm text-[#25282A] focus:outline-none ${
-                isPhoneValid
-                  ? "border-[#E5E1D8] focus:border-[#E46A2A]"
-                  : "border-red-500 focus:border-red-500"
+        <div>
+          <label className="block text-xs font-medium text-[#747773]">
+            Phone Number *
+          </label>
+          <input
+            type="tel"
+            required
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            className={`mt-1 w-full rounded-sm border px-3 py-2 text-sm text-[#25282A] focus:outline-none ${isPhoneValid
+                ? "border-[#E5E1D8] focus:border-[#E46A2A]"
+                : "border-red-500 focus:border-red-500"
               }`}
-            />
-            {!isPhoneValid && (
-              <p className="mt-1 text-[11px] text-red-600">
-                Please enter a valid phone number (7–15 digits).
-              </p>
-            )}
-          </div>
+          />
+          {!isPhoneValid && (
+            <p className="mt-1 text-[11px] text-red-600">
+              Please enter a valid phone number (7–15 digits).
+            </p>
+          )}
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#747773]">
-              Facility City / Location *
-            </label>
-            <input
-              type="text"
-              required
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-medium text-[#747773]">
+            Facility City / Location *
+          </label>
+          <input
+            type="text"
+            required
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
+          />
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#747773]">
-              Preferred Service Date (Optional)
-            </label>
-            <input
-              type="date"
-              value={preferredDate}
-              onChange={(e) => setPreferredDate(e.target.value)}
-              className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
-            />
-          </div>
+        <div>
+          <label className="block text-xs font-medium text-[#747773]">
+            Preferred Service Date (Optional)
+          </label>
+          <input
+            type="date"
+            value={preferredDate}
+            onChange={(e) => setPreferredDate(e.target.value)}
+            className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] focus:border-[#E46A2A] focus:outline-none"
+          />
+        </div>
 
-          <div className="sm:col-span-2">
-            <label className="block text-xs font-medium text-[#747773]">
-              Equipment &amp; Scope Details (Optional)
-            </label>
-            <textarea
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Crane capacity, span, hoist model, or issue description..."
-              className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] placeholder:text-[#747773]/60 focus:border-[#E46A2A] focus:outline-none"
-            />
-          </div>
+        <div className="sm:col-span-2">
+          <label className="block text-xs font-medium text-[#747773]">
+            Equipment &amp; Scope Details (Optional)
+          </label>
+          <textarea
+            rows={3}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Crane capacity, span, hoist model, or issue description..."
+            className="mt-1 w-full rounded-sm border border-[#E5E1D8] px-3 py-2 text-sm text-[#25282A] placeholder:text-[#747773]/60 focus:border-[#E46A2A] focus:outline-none"
+          />
+        </div>
 
-          <div className="pt-2 sm:col-span-2">
-            <Button
-              type="submit"
-              variant="primary"
-              color="orange"
-              size="md"
-              icon={<ShieldCheck className="h-4 w-4" />}
-              iconPosition="left"
-              className="w-full justify-center sm:w-auto sm:min-w-[220px]"
-            >
-              Submit Quote Request
-            </Button>
-          </div>
-        </form>
-      </div>
-    </section>
+        <div className="pt-2 sm:col-span-2">
+          <Button
+            type="submit"
+            variant="primary"
+            color="orange"
+            size="md"
+            icon={<ShieldCheck className="h-4 w-4" />}
+            iconPosition="left"
+            className="w-full justify-center sm:w-auto sm:min-w-[220px]"
+          >
+            Submit Quote Request
+          </Button>
+        </div>
+      </form>
+    </div>
+    </section >
   );
 }

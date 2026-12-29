@@ -211,50 +211,50 @@ export default function Footer() {
 
             <ul className="mt-5 space-y-2.5 text-sm text-gray-600">
               <li>
-                <a href="#industries" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+                <Link href="/industries" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
                   Industries served
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#contact" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+                <Link href="/services/quote" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
                   Request an RFQ quote
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/contact" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+                <Link href="/contact" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
                   Contact us
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#contact" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+                <Link href="/contact" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
                   Consult an engineer
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+                <Link href="/about" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
                   About AWC
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+                <Link href="/resources" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
                   Quality & safety standards
-                </a>
-              </li>
-              <li>
-                <a href="#" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Terms & conditions
-                </a>
-              </li>
-              <li>
-                <a href="#" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
-                  Privacy policy
-                </a>
-              </li>
-            </ul>
-          </div>
+                </Link>
+              </li >
+    <li>
+        <Link href="/terms-and-conditions" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+          Terms & conditions
+    </Link>
+              </li >
+    <li>
+        <Link href="/privacy-policy" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+          Privacy policy
+    </Link>
+              </li >
+            </ul >
+          </div >
 
-          {/* Direct RFQ Column */}
-          <div>
+    {/* Direct RFQ Column */ }
+    < div >
             <p className="text-sm font-semibold text-[#25282A]">
               Technical inquiries
             </p>
@@ -263,38 +263,38 @@ export default function Footer() {
               Need technical sizing, crane span drawings, or a replacement quote? Speak with our engineering desk.
             </p>
 
-            <a
-              href="#contact"
+            <Link
+              href="/services/quote"
               className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#25282A] px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-black"
             >
               <span>Submit RFQ specification</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#E46A2A]" />
-            </a>
+            </Link>
 
             <div className="mt-6 pt-2 text-xs text-gray-600">
               <p className="font-semibold text-[#25282A]">Office hours</p>
               <p className="mt-1">Monday – Friday: 07:30 – 17:30</p>
               <p className="mt-0.5 text-gray-500">24/7 hotline for contract clients</p>
             </div>
-          </div>
-        </div>
+          </div >
+        </div >
 
-        {/* Bottom Legal, Attribution & Copyright */}
-        <div className="mt-14 flex flex-col gap-4 border-t border-gray-200/80 pt-8 text-xs text-gray-600 sm:flex-row sm:items-center sm:justify-between">
+    {/* Bottom Legal, Attribution & Copyright */ }
+    < div className = "mt-14 flex flex-col gap-4 border-t border-gray-200/80 pt-8 text-xs text-gray-600 sm:flex-row sm:items-center sm:justify-between" >
           <p>© 2026 AWC. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600 sm:gap-6">
-            <a href="#" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+            <Link href="/terms-and-conditions" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
               Legal notice
-            </a>
+            </Link>
             <span>•</span>
-            <a href="#" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+            <Link href="/privacy-policy" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
               Data privacy
-            </a>
+            </Link>
             <span>•</span>
-            <a href="#" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+            <Link href="/terms-and-conditions" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
               General terms
-            </a>
+            </Link>
             <span>•</span>
             <a
               href="https://www.techsoftweb.com/"
@@ -304,9 +304,9 @@ export default function Footer() {
             >
               Web Design Company Techsoft
             </a>
-          </div>
-        </div>
-      </div>
-    </footer>
+          </div >
+        </div >
+      </div >
+    </footer >
   );
 }

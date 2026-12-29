@@ -24,7 +24,7 @@ export default function ContactSection() {
 
             <div className="mt-9">
               <Button
-                href="#"
+                href="/contact"
                 variant="primary"
                 color="orange"
                 size="lg"
