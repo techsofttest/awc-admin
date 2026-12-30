@@ -321,52 +321,124 @@ export default function Header({ onOpenSearch }: HeaderProps) {
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="bg-[#f8f9fa] border-b border-gray-200 px-6 py-8 lg:hidden">
-          <nav className="flex flex-col gap-6">
-            <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              Products
-            </Link>
-            <Link href="/services" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              Services
-            </Link>
-            <Link href="/industries" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              Industries
-            </Link>
-              <Link href="/safety-standards" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-                Safety Standards
-              </Link>
-              <Link href="/news" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-                News &amp; Updates
-              </Link>
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="mt-2 bg-[#E46A2A] px-5 py-3 text-center text-white transition-colors hover:bg-[#C95720] rounded-sm font-medium"
-              >
-                Talk to an expert
-              </a>
-          </nav>
+              <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-b border-gray-200 bg-[#f8f9fa] px-6 py-6 lg:hidden">
+                <nav className="flex flex-col divide-y divide-gray-200/70">
+                  <Link
+                    href="/products"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-3 text-sm font-medium text-[#25282A] transition-colors hover:text-[#E46A2A]"
+                  >
+                    Products
+                  </Link>
+                    <Link
+                      href="/services"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="py-3 text-sm font-medium text-[#25282A] transition-colors hover:text-[#E46A2A]"
+                    >
+                      Services
+                    </Link>
+                      <Link
+                        href="/industries"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="py-3 text-sm font-medium text-[#25282A] transition-colors hover:text-[#E46A2A]"
+                      >
+                        Industries
+                      </Link>
+                        <Link
+                          href="/safety-standards"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="py-3 text-sm font-medium text-[#25282A] transition-colors hover:text-[#E46A2A]"
+                        >
+                          Safety Standards
+                        </Link>
+                          <Link
+                            href="/news"
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="py-3 text-sm font-medium text-[#25282A] transition-colors hover:text-[#E46A2A]"
+                          >
+                            News &amp; Updates
+                          </Link>
+                        </nav>
 
-          {/* Mobile Category Quick Links */}
-          <div className="mt-8 border-t border-gray-200 pt-6">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#E46A2A]">
-              Product Categories
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleCategoryClick(cat.slug)}
-                  className="p-2 text-left text-xs text-gray-700 hover:text-black"
-                >
-                  <span className="line-clamp-1">{cat.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+                          {/* Mobile Category Quick Links */}
+                          {categories.length > 0 && (
+                            <div className="mt-5 border-t border-gray-200 pt-5">
+                              <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#E46A2A]">
+                                Equipment Categories
+                              </p>
+                              <div className="grid grid-cols-2 gap-2">
+                                {categories.map((cat) => (
+                                  <button
+                                    key={cat.id}
+                                    type="button"
+                                    onClick={() => handleCategoryClick(cat.slug)}
+                                    className="rounded-md border border-gray-200 bg-white px-3 py-2 text-left text-xs font-medium text-[#25282A] transition-colors hover:border-[#E46A2A] hover:text-[#E46A2A]"
+                                  >
+                                    <span className="line-clamp-1">{cat.name}</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Mobile Account Menu */}
+                          <div className="mt-5 border-t border-gray-200 pt-4">
+                            {user ? (
+                                <div className="flex flex-col divide-y divide-gray-200/70">
+                                  <Link
+                                    href="/profile"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="flex items-center gap-2.5 py-3 text-sm font-medium text-[#25282A] hover:text-[#E46A2A]"
+                                  >
+                                    <User className="h-4 w-4 text-gray-500" />
+                                    <span>My Profile</span>
+                                  </Link>
+
+                                  <Link
+                                    href="/profile?tab=orders"
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="flex items-center gap-2.5 py-3 text-sm font-medium text-[#25282A] hover:text-[#E46A2A]"
+                                  >
+                                    <Package className="h-4 w-4 text-gray-500" />
+                                    <span>Orders</span>
+                                  </Link>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setMobileMenuOpen(false);
+                                      logout();
+                                    }}
+                                    className="flex w-full items-center gap-2.5 py-3 text-left text-sm font-medium text-red-600 hover:text-red-700"
+                                  >
+                                    <LogOut className="h-4 w-4" />
+                                    <span>Logout</span>
+                                  </button>
+                                </div>
+                                ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setMobileMenuOpen(false);
+                                    openLoginModal();
+                                  }}
+                                  className="flex w-full items-center justify-center gap-2 rounded-sm border border-[#25282A] bg-white px-5 py-2.5 text-sm font-semibold text-[#25282A] transition-colors hover:bg-[#25282A] hover:text-white"
+                                >
+                                  <User className="h-4 w-4" />
+                                  <span>Login / Register</span>
+                                </button>
+            )}
+                              </div>
+
+                            <a
+                              href="#contact"
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="mt-5 block rounded-sm bg-[#E46A2A] px-5 py-3 text-center text-sm font-medium text-white transition-colors hover:bg-[#C95720]"
+                            >
+                              Talk to an expert
+                            </a>
+                          </div>
       )}
-    </header>
-  );
+                        </header>
+                        );
 }
