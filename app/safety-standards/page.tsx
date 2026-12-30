@@ -5,20 +5,20 @@ import { fetchPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   return fetchPageMetadata("resources", {
-    title: "Technical Resources, Datasheets & Videos | AWC",
+    title: "Safety Standards, Datasheets & Resources | AWC",
     description:
-      "Download product datasheets, CAD documentation, and watch instructional lifting equipment videos.",
-    path: "/resources",
+      "Download safety standards, product datasheets, CAD documentation, and watch instructional lifting equipment videos.",
+    path: "/safety-standards",
   });
 }
 
-export default function ResourcesPage() {
+export default function SafetyStandardsPage() {
   return (
     <main className="min-h-screen bg-[#F4F2ED] text-[#25282A]">
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },
-          { label: "Resources" },
+          { label: "Safety Standards" },
         ]}
       />
 
@@ -26,3 +26,4 @@ export default function ResourcesPage() {
     </main>
   );
 }
+

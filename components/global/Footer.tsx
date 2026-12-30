@@ -236,7 +236,7 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/resources" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
+                <Link href="/safety-standards" className="transition-colors hover:text-[#E46A2A] hover:underline underline-offset-4">
                   Quality & safety standards
                 </Link>
               </li >
