@@ -5,7 +5,6 @@ import {
   Check,
   CheckCircle2,
   Loader2,
-  MessageSquare,
   ShieldCheck,
   ShoppingBag,
   Truck,
@@ -117,42 +116,32 @@ export default function ProductOrderSidebar({
           </span>
         </button>
 
-        <div className="grid grid-cols-2 gap-2.5">
-          <a
-            href="#contact"
-            className="flex items-center justify-center rounded-full border border-[#25282A] bg-white px-3 py-2.5 text-xs font-semibold text-[#25282A] transition-colors hover:bg-[#F4F2ED]"
-          >
-            Request Quote
-          </a>
+        <a
+          href="#request-quote"
+          className="flex w-full items-center justify-center rounded-full border border-[#25282A] bg-white px-4 py-2.5 text-xs font-semibold text-[#25282A] transition-colors hover:bg-[#F4F2ED]"
+        >
+          Request Quote
+      </a>
+    </div>
 
-          <a
-            href="#contact"
-            className="flex items-center justify-center gap-1.5 rounded-full border border-[#25282A] bg-white px-3 py-2.5 text-xs font-semibold text-[#25282A] transition-colors hover:bg-[#F4F2ED]"
-          >
-            <MessageSquare className="h-3.5 w-3.5" />
-            <span>Chat Desk</span>
-          </a>
-        </div>
-      </div>
-
-      {/* Protections & Compliance */}
-      <div className="space-y-2.5 border-t border-[#E5E1D8] pt-4 text-xs text-[#25282A]">
-        <p className="font-semibold text-[#25282A]">
-          AWC Engineering Assurance
-        </p>
-        <div className="flex items-center gap-2 text-[#747773]">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-[#E46A2A]" />
-          <span>EN / ISO 9001 certified equipment</span>
-        </div>
-        <div className="flex items-center gap-2 text-[#747773]">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E46A2A]" />
-          <span>100% genuine OEM parts & warranty</span>
-        </div>
-        <div className="flex items-center gap-2 text-[#747773]">
-          <Wrench className="h-4 w-4 shrink-0 text-[#E46A2A]" />
-          <span>24/7 field service & commissioning</span>
-        </div>
-      </div>
-    </aside>
+      {/* Protections & Compliance */ }
+  <div className="space-y-2.5 border-t border-[#E5E1D8] pt-4 text-xs text-[#25282A]">
+    <p className="font-semibold text-[#25282A]">
+      AWC Engineering Assurance
+    </p>
+    <div className="flex items-center gap-2 text-[#747773]">
+      <ShieldCheck className="h-4 w-4 shrink-0 text-[#E46A2A]" />
+      <span>EN / ISO 9001 certified equipment</span>
+    </div>
+    <div className="flex items-center gap-2 text-[#747773]">
+      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#E46A2A]" />
+      <span>100% genuine OEM parts & warranty</span>
+    </div>
+    <div className="flex items-center gap-2 text-[#747773]">
+      <Wrench className="h-4 w-4 shrink-0 text-[#E46A2A]" />
+      <span>24/7 field service & commissioning</span>
+    </div>
+  </div>
+    </aside >
   );
 }

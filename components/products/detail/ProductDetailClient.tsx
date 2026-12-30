@@ -5,6 +5,7 @@ import Link from "next/link";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import ProductDetailView from "@/components/products/detail/ProductDetailView";
 import RelatedProductsCarousel from "@/components/products/detail/RelatedProductsCarousel";
+import ProductQuoteForm from "@/components/quote/ProductQuoteForm";
 import { Product } from "@/types/catalogue";
 import { API_BASE, ApiProduct, mapApiProduct } from "@/lib/api";
 
@@ -89,6 +90,11 @@ export default function ProductDetailClient({ slug }: ProductDetailClientProps) 
       <ProductDetailView product={product} />
 
       <RelatedProductsCarousel products={relatedProducts} />
+
+      <ProductQuoteForm
+        productName={product.fullName || product.name}
+        productCode={product.code}
+      />
     </>
   );
 }
