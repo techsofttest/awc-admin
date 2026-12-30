@@ -25,7 +25,7 @@ export default function ProductStorySection() {
             </h2>
 
             <Button
-              href="#contact"
+              href="/about"
               variant="primary"
               color="orange"
               size="md"

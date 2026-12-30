@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   LogOut,
   Menu,
   Package,
@@ -265,84 +267,106 @@ export default function Header({ onOpenSearch }: HeaderProps) {
 
       {/* Categories Horizontal Draggable Scroll Strip without Icons */}
       <div className="bg-[#eeeff1] border-b border-gray-100">
-        <div className="mx-auto max-w-[1600px] px-6 lg:px-10">
-          <div
-            ref={scrollRef}
-            onMouseDown={onMouseDown}
-            onMouseMove={onMouseMove}
-            onMouseUp={onMouseUpOrLeave}
-            onMouseLeave={onMouseUpOrLeave}
-            className="flex cursor-grab select-none items-center gap-2 overflow-x-auto py-2.5 active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {categories.map((cat) => {
-              const isSelected = pathname === `/products/${cat.slug}`;
+          <div className="mx-auto flex max-w-[1600px] items-center gap-1.5 px-4 sm:px-6 lg:px-10">
+            <button
+              type="button"
+              onClick={() =>
+                scrollRef.current?.scrollBy({ left: -260, behavior: "smooth" })
+              }
+              aria-label="Scroll categories left"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/80 text-gray-600 shadow-xs transition-colors hover:bg-white hover:text-[#E46A2A]"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
 
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleCategoryClick(cat.slug)}
-                  className={`inline-flex shrink-0 items-center px-4 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors rounded-md ${isSelected
-                    ? "bg-[#E46A2A] text-white shadow-xs"
-                    : "text-gray-700 hover:bg-white/80 hover:text-black"
-                    }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
+            <div
+              ref={scrollRef}
+              onMouseDown={onMouseDown}
+              onMouseMove={onMouseMove}
+              onMouseUp={onMouseUpOrLeave}
+              onMouseLeave={onMouseUpOrLeave}
+              className="flex flex-1 cursor-grab select-none items-center gap-2 overflow-x-auto py-2.5 active:cursor-grabbing [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {categories.map((cat) => {
+                const isSelected = pathname === `/products/${cat.slug}`;
+
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleCategoryClick(cat.slug)}
+                    className={`inline-flex shrink-0 items-center px-4 py-1.5 text-xs font-semibold uppercase tracking-wider transition-colors rounded-md ${isSelected
+                      ? "bg-[#E46A2A] text-white shadow-xs"
+                      : "text-gray-700 hover:bg-white/80 hover:text-black"
+                      }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                scrollRef.current?.scrollBy({ left: 260, behavior: "smooth" })
+              }
+              aria-label="Scroll categories right"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/80 text-gray-600 shadow-xs transition-colors hover:bg-white hover:text-[#E46A2A]"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
-      </div>
 
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="bg-[#f8f9fa] border-b border-gray-200 px-6 py-8 lg:hidden">
-          <nav className="flex flex-col gap-6">
-            <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              Products
-            </Link>
-            <Link href="/services" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              Services
-            </Link>
-            <Link href="/industries" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              Industries
-            </Link>
-            <Link href="/resources" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              Resources
-            </Link>
-            <Link href="/news" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
-              News &amp; Updates
-            </Link>
-            <a
-              href="#contact"
-              onClick={() => setMobileMenuOpen(false)}
-              className="mt-2 bg-[#E46A2A] px-5 py-3 text-center text-white transition-colors hover:bg-[#C95720] rounded-sm font-medium"
-            >
-              Talk to an expert
-            </a>
-          </nav>
+        {/* Mobile Drawer Menu */}
+        {mobileMenuOpen && (
+          <div className="bg-[#f8f9fa] border-b border-gray-200 px-6 py-8 lg:hidden">
+            <nav className="flex flex-col gap-6">
+              <Link href="/products" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
+                Products
+              </Link>
+              <Link href="/services" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
+                Services
+              </Link>
+              <Link href="/industries" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
+                Industries
+              </Link>
+              <Link href="/resources" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
+                Resources
+              </Link>
+              <Link href="/news" onClick={() => setMobileMenuOpen(false)} className="text-[#25282A] font-medium hover:text-[#E46A2A]">
+                News &amp; Updates
+              </Link>
+              <a
+                href="#contact"
+                onClick={() => setMobileMenuOpen(false)}
+                className="mt-2 bg-[#E46A2A] px-5 py-3 text-center text-white transition-colors hover:bg-[#C95720] rounded-sm font-medium"
+              >
+                Talk to an expert
+              </a>
+            </nav>
 
-          {/* Mobile Category Quick Links */}
-          <div className="mt-8 border-t border-gray-200 pt-6">
-            <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#E46A2A]">
-              Product Categories
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              {categories.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => handleCategoryClick(cat.slug)}
-                  className="p-2 text-left text-xs text-gray-700 hover:text-black"
-                >
-                  <span className="line-clamp-1">{cat.name}</span>
-                </button>
-              ))}
+            {/* Mobile Category Quick Links */}
+            <div className="mt-8 border-t border-gray-200 pt-6">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#E46A2A]">
+                Product Categories
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {categories.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => handleCategoryClick(cat.slug)}
+                    className="p-2 text-left text-xs text-gray-700 hover:text-black"
+                  >
+                    <span className="line-clamp-1">{cat.name}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
     </header>
   );
 }

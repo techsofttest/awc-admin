@@ -1,4 +1,5 @@
 import { Product } from "@/types/catalogue";
+import { formatUsdPrice } from "@/lib/api";
 
 export type ProductCatalogMeta = {
   brand: string;
@@ -74,7 +75,7 @@ export function getProductMeta(product: Product): ProductCatalogMeta {
     return {
       brand: product.brandName || "",
       fullName: product.fullName || product.name,
-      price: product.price || "",
+      price: formatUsdPrice(product.price),
     };
   }
 
