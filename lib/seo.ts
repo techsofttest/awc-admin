@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { API_BASE, resolveMediaUrl } from "@/lib/api";
 
 export const SITE_URL = (
@@ -83,12 +84,13 @@ export async function fetchPageMetadata(
     robots?: string;
   }
 ): Promise<Metadata> {
+  "use cache";
+  cacheLife("minutes");
+
   let record: SeoPageRecord | null = null;
 
   try {
-    const res = await fetch(`${API_BASE}/api/v1/seo/${encodeURIComponent(pageKey)}`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(`${API_BASE}/api/v1/seo/${encodeURIComponent(pageKey)}`);
     if (res.ok) {
       const payload = await res.json();
       if (payload?.data) {
@@ -179,10 +181,11 @@ export function buildDetailMetadata(options: {
 }
 
 export async function fetchProductMetadata(slug: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("minutes");
+
   try {
-    const res = await fetch(`${API_BASE}/api/v1/products/${encodeURIComponent(slug)}`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(`${API_BASE}/api/v1/products/${encodeURIComponent(slug)}`);
     if (res.ok) {
       const payload = await res.json();
       const p = payload?.data;
@@ -196,7 +199,7 @@ export async function fetchProductMetadata(slug: string): Promise<Metadata> {
         });
       }
     }
-  } catch {}
+  } catch { }
 
   return buildDetailMetadata({
     fallbackTitle: "Product Details | AWC",
@@ -206,10 +209,11 @@ export async function fetchProductMetadata(slug: string): Promise<Metadata> {
 }
 
 export async function fetchCategoryMetadata(slug: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("minutes");
+
   try {
-    const res = await fetch(`${API_BASE}/api/v1/categories/${encodeURIComponent(slug)}`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(`${API_BASE}/api/v1/categories/${encodeURIComponent(slug)}`);
     if (res.ok) {
       const payload = await res.json();
       const c = payload?.data;
@@ -223,7 +227,7 @@ export async function fetchCategoryMetadata(slug: string): Promise<Metadata> {
         });
       }
     }
-  } catch {}
+  } catch { }
 
   return buildDetailMetadata({
     fallbackTitle: "Product Category | AWC",
@@ -233,10 +237,11 @@ export async function fetchCategoryMetadata(slug: string): Promise<Metadata> {
 }
 
 export async function fetchServiceMetadata(slug: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("minutes");
+
   try {
-    const res = await fetch(`${API_BASE}/api/v1/services/${encodeURIComponent(slug)}`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(`${API_BASE}/api/v1/services/${encodeURIComponent(slug)}`);
     if (res.ok) {
       const payload = await res.json();
       const s = payload?.data;
@@ -250,7 +255,7 @@ export async function fetchServiceMetadata(slug: string): Promise<Metadata> {
         });
       }
     }
-  } catch {}
+  } catch { }
 
   return buildDetailMetadata({
     fallbackTitle: "Service Details | AWC",
@@ -260,10 +265,11 @@ export async function fetchServiceMetadata(slug: string): Promise<Metadata> {
 }
 
 export async function fetchNewsMetadata(slug: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("minutes");
+
   try {
-    const res = await fetch(`${API_BASE}/api/v1/news/${encodeURIComponent(slug)}`, {
-      next: { revalidate: 60 },
-    });
+    const res = await fetch(`${API_BASE}/api/v1/news/${encodeURIComponent(slug)}`);
     if (res.ok) {
       const payload = await res.json();
       const n = payload?.data;
@@ -278,7 +284,7 @@ export async function fetchNewsMetadata(slug: string): Promise<Metadata> {
         });
       }
     }
-  } catch {}
+  } catch { }
 
   return buildDetailMetadata({
     fallbackTitle: "News & Updates | AWC",
