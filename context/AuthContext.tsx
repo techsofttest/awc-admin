@@ -33,6 +33,16 @@ type RegisterPayload = {
   phone?: string;
 };
 
+export class VerificationRequiredError extends Error {
+  email: string;
+  devOtp?: string;
+  constructor(message: string, email: string, devOtp?: string) {
+    super(message);
+    this.email = email;
+    this.devOtp = devOtp;
+  }
+}
+
 type AuthContextValue = {
   user: AuthUser | null;
   token: string | null;
@@ -42,7 +52,14 @@ type AuthContextValue = {
   closeLoginModal: () => void;
   login: (user?: Partial<AuthUser>) => void;
   loginWithEmail: (email: string, password: string) => Promise<void>;
-  registerUser: (payload: RegisterPayload) => Promise<void>;
+  registerUser: (payload: RegisterPayload) => Promise<{
+    requiresVerification: boolean;
+    email: string;
+    message?: string;
+    devOtp?: string;
+  }>;
+  verifyEmailOtp: (email: string, otp: string) => Promise<void>;
+  resendEmailOtp: (email: string) => Promise<{ message?: string; devOtp?: string }>;
   requestOtp: (phone: string) => Promise<{ devOtp?: string }>;
   verifyOtp: (phone: string, otp: string) => Promise<void>;
   loginWithToken: (token: string) => Promise<void>;
@@ -160,6 +177,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const data = await res.json().catch(() => null);
     if (!res.ok) {
+      if (data?.requires_verification && data?.email) {
+        throw new VerificationRequiredError(
+          data.message || "Please verify your email address.",
+          data.email as string,
+          data.dev_otp as string | undefined
+        );
+      }
       throw new Error(extractApiError(data, "Invalid email or password."));
     }
     setUser(data.user as AuthUser);
@@ -176,8 +200,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!res.ok) {
       throw new Error(extractApiError(data, "Unable to create account."));
     }
+    if (data?.user && data?.token) {
+      setUser(data.user as AuthUser);
+      setToken(data.token as string);
+      return {
+        requiresVerification: false,
+        email: payload.email,
+      };
+    }
+    return {
+      requiresVerification: Boolean(data?.requires_verification ?? true),
+      email: (data?.email as string) || payload.email,
+      message: data?.message as string | undefined,
+      devOtp: data?.dev_otp as string | undefined,
+    };
+  };
+
+  const verifyEmailOtp = async (email: string, otp: string) => {
+    const res = await fetch(`${API_BASE}/api/v1/auth/register/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email, otp }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(extractApiError(data, "Invalid or expired verification OTP."));
+    }
     setUser(data.user as AuthUser);
     setToken(data.token as string);
+  };
+
+  const resendEmailOtp = async (email: string) => {
+    const res = await fetch(`${API_BASE}/api/v1/auth/register/resend-otp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      throw new Error(extractApiError(data, "Failed to resend verification OTP."));
+    }
+    return {
+      message: data?.message as string | undefined,
+      devOtp: data?.dev_otp as string | undefined,
+    };
   };
 
   const requestOtp = async (phone: string) => {
@@ -271,6 +337,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         loginWithEmail,
         registerUser,
+        verifyEmailOtp,
+        resendEmailOtp,
         requestOtp,
         verifyOtp,
         loginWithToken,
